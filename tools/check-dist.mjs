@@ -5,7 +5,8 @@
 //   text (also when escaped for HTML or JSON) or in its name: any text or
 //   file name of an unpublished film, the contents of a block or list item
 //   with "show": false (e.g. the second contact's name and email), a list item with
-//   "published": false, or a "_note";
+//   "published": false, a "_note", or any text or name of the test items in
+//   tools/fixtures (npm start -- --fixtures);
 // - the published content folder holds anything other than the expected
 //   files, or an image no published content refers to;
 // - a page lacks a title of its own (within its language), a description,
@@ -15,7 +16,7 @@
 //   reports http:// for a custom domain until "Enforce HTTPS" is ticked.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
-import { imageFiles, imagesIn } from './build-content.mjs';
+import { fixturesDir, imageFiles, imagesIn } from './build-content.mjs';
 
 const root = join(import.meta.dirname, '..');
 const dist = join(root, 'dist', 'sara-grimaldi');
@@ -91,6 +92,34 @@ for (const path of walk(contentDir).filter((file) => file.endsWith('.json'))) {
       );
     }
   }
+}
+// Test items: every text and every file name. Values that only pick an
+// option ("medium": "print") or point to a public file are not texts.
+const OPTION_KEYS = new Set([
+  'medium',
+  'reproduction',
+  'date',
+  'duration',
+  'articleLang',
+  'kind',
+  'src',
+  'relatedFilm',
+]);
+const texts = (value) =>
+  Array.isArray(value)
+    ? value.flatMap(texts)
+    : isObject(value)
+      ? Object.entries(value).flatMap(([key, child]) => (OPTION_KEYS.has(key) ? [] : texts(child)))
+      : strings(value);
+const fixtures = existsSync(fixturesDir)
+  ? walk(fixturesDir).filter((file) => file.endsWith('.json'))
+  : [];
+for (const path of fixtures) {
+  const file = posix(relative(root, path));
+  for (const value of texts(JSON.parse(readFileSync(path, 'utf8')))) {
+    secrets.set(value, `the test item ${file}`);
+  }
+  secrets.set(file.split('/').pop().replace('.json', ''), `the test item ${file}`);
 }
 // A value that is also used in public content (a common word, a shared
 // credit) is not a secret; neither is a very short one.

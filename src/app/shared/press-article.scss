@@ -1,0 +1,105 @@
+@use '../../styles/breakpoints' as *;
+
+// The open press article (design system, 8.17). Its font size is the body
+// size, so that 66ch is the site's body measure.
+:host {
+  --block-gap: var(--space-5);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--block-gap);
+  max-width: var(--measure);
+  padding-block: var(--space-3) var(--space-6);
+  font-size: var(--size-body);
+  line-height: 1.6;
+
+  @include md {
+    --block-gap: var(--space-6);
+
+    padding-bottom: 2.5rem; // 40 px (8.17); not on the spacing scale
+  }
+
+  // Text column on cols 5–12, under the description; cols 1–4 stay empty.
+  @include lg {
+    margin-left: calc((100% + var(--gutter)) / 3);
+    padding-block: var(--space-4) var(--space-7);
+  }
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--size-lead);
+  font-weight: 700;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.dot {
+  margin-inline: 0.7em;
+}
+
+// A label and the text it introduces.
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.full {
+  display: flex;
+  flex-direction: column;
+  gap: var(--block-gap);
+}
+
+.paragraphs p + p {
+  margin-top: var(--space-4);
+}
+
+// 6 px accent bar, as the pull quote (8.11).
+.excerpt {
+  padding-left: var(--space-4);
+  border-left: 0.375rem solid var(--color-accent);
+  font-family: var(--font-serif);
+  font-size: var(--size-lead);
+  font-style: italic;
+  line-height: 1.4;
+
+  p + p {
+    margin-top: var(--space-3);
+  }
+
+  @include md {
+    padding-left: var(--space-5);
+  }
+}
+
+// One link per line, each 44 px high; side by side from lg.
+.links li {
+  display: flex;
+}
+
+// A label too long for the width wraps: room between its lines for the
+// underline. Only here; arrow links elsewhere keep the line height of `nav`.
+.links [appArrowLink],
+.close {
+  line-height: 1.75;
+}
+
+@include lg {
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--space-6);
+  }
+}
+
+.close {
+  align-self: flex-start;
+  margin-top: calc(var(--space-4) - var(--block-gap));
+}

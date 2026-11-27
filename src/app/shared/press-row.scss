@@ -1,13 +1,21 @@
 @use '../../styles/breakpoints' as *;
 
 :host {
+  --row-pad: 1.25rem; // 20 px (8.10)
+
   display: block;
   border-top: var(--rule-minor);
+
+  @include lg {
+    --row-pad: var(--space-5);
+  }
 }
 
+// Note: the logo carries the class "row" too (its size), so it also gets
+// this padding. That is how rows are published today; see highlight below.
 .row {
   row-gap: 0.375rem; // 6 px (8.10); not on the spacing scale
-  padding-block: 1.25rem; // 20 px (8.10)
+  padding-block: var(--row-pad);
   color: var(--text);
 }
 
@@ -25,18 +33,131 @@
   align-items: center;
   gap: var(--space-2);
   min-height: 2.25rem; // room for a logo of the row size
+  text-wrap: balance;
+}
+
+// A logo and its glyph are items of the flex line above. A name in type
+// flows as text instead, so that a name on two lines ends with its glyph,
+// 8 px after the last word, and the highlight covers the words only.
+.publication-line {
+  display: contents;
+
+  &:has(> .named) {
+    display: block;
+    // The row keeps the height the logo's own padding gives it (see .row).
+    padding-block: var(--row-pad);
+
+    .publication-mark {
+      display: inline;
+    }
+
+    .glyph {
+      margin-inline-start: var(--space-2);
+    }
+  }
+}
+
+// With the word joiner inside, the glyph never starts a line on its own.
+.glyph {
+  white-space: nowrap;
+}
+
+// Highlight (6.4) of the publication's name or logo. It leaves the logo's
+// box as it is, padding included, so the row keeps its height; the colour
+// covers the content only, plus 0.12em on each side, which the negative
+// margin takes back: nothing moves, the glyph stays 8 px after the name.
+// A name on two lines is highlighted line by line.
+@mixin highlight {
+  margin-inline: -0.12em;
+  padding-inline: 0.12em;
+  background: linear-gradient(var(--highlight-bg), var(--highlight-bg)) center / 100%
+    calc(100% - 2 * var(--row-pad)) no-repeat;
+  color: var(--highlight-text);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 
 .linked:hover .publication-mark {
-  padding: 0 0.12em;
-  background: var(--highlight-bg);
-  color: var(--highlight-text);
+  @include highlight;
+}
+
+// A row that opens its article (8.17): the whole row is the button.
+.press-heading {
+  text-wrap: inherit;
+}
+
+.disclosure {
+  width: 100%;
+  text-align: start;
+}
+
+// Highlight while open (the current item), on focus and, with a mouse, on hover.
+.disclosure[aria-expanded='true'] .publication-mark,
+.disclosure:focus-visible .publication-mark {
+  @include highlight;
+}
+
+@media (hover: hover) {
+  .disclosure:hover .publication-mark {
+    @include highlight;
+  }
+}
+
+// "→" turned down, and up while open; it turns with the panel.
+.turn {
+  display: inline-block;
+  transform: rotate(90deg);
+  transition: transform var(--panel-close) var(--panel-ease);
+}
+
+[aria-expanded='true'] .turn {
+  transform: rotate(-90deg);
+  transition-duration: var(--panel-open);
+}
+
+// The panel unfolds like a curtain: its height runs from 0 to the content's,
+// which stays anchored at the top. Hidden once closed, so nothing inside is
+// focused or read.
+.panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows var(--panel-close) var(--panel-ease),
+    visibility 0s var(--panel-close);
+
+  &.open {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition:
+      grid-template-rows var(--panel-open) var(--panel-ease),
+      visibility 0s;
+  }
+}
+
+// Room for the focus rings of the links inside, which the clip would cut.
+.panel-clip {
+  min-height: 0;
+  margin-inline: calc(-1 * var(--space-2));
+  padding-inline: var(--space-2);
+  overflow: hidden;
+}
+
+.panel.instant,
+.instant .turn {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel,
+  .turn {
+    transition: none !important;
+  }
 }
 
 @include lg {
   .row {
     align-items: baseline;
-    padding-block: var(--space-5);
   }
 
   .publication {

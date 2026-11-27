@@ -1,0 +1,30 @@
+{
+  "_note": "TEST FIXTURE, never published: see tools/fixtures/README.md. Every text in this file is fictional.",
+  "publication": "Radio di Prova",
+  "year": 2019,
+  "order": 1,
+  "country": {
+    "fr": "Italie",
+    "en": "Italy"
+  },
+  "articleLang": "it",
+  "description": {
+    "fr": "Podcast de test",
+    "en": "Test podcast"
+  },
+  "url": "https://example.org/test-fixture/radio-di-prova",
+  "article": {
+    "medium": "podcast",
+    "title": "Titolo del podcast di prova",
+    "author": "Conduttore di Prova",
+    "duration": "12:05",
+    "summary": {
+      "fr": "Résumé de test d’un podcast en italien. Ce podcast n’existe pas.",
+      "en": "Test summary of a podcast in Italian. This podcast does not exist."
+    },
+    "linkLabel": {
+      "fr": "Écouter le podcast de test",
+      "en": "Listen to the test podcast"
+    }
+  }
+}

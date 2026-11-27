@@ -1,6 +1,6 @@
 # Design system: Sara Grimaldi website
 
-Version 2.5, 2026-11-17. Owner: designer. Replaces every 1.x version: the
+Version 2.6, 2026-11-26. Owner: designer. Replaces every 1.x version: the
 look is new, the structure (routes, content, legal, accessibility) is kept.
 This file is the single source of truth for the build. If something is not
 specified here, ask the designer rather than guessing.
@@ -229,10 +229,11 @@ areas of neighbouring controls never overlap. Small text controls:
   `border-color`.
 - Film tiles: image `transform: scale(1.03)` over 400 ms ease-out on hover or
   focus (image is clipped by its tile).
-- Bands move (8.5). Nothing else moves. No scroll-triggered animation, no
-  parallax, no page transitions.
+- Bands move (8.5). Press panels unfold and fold on request (8.17).
+  Nothing else moves. No scroll-triggered animation, no parallax, no page
+  transitions.
 - `prefers-reduced-motion: reduce`: no transitions, no scale, bands static,
-  `scroll-behavior: auto`.
+  press panels open and close instantly, `scroll-behavior: auto`.
 
 ---
 
@@ -510,7 +511,18 @@ only, always in its detailed form; the home page uses the logo grid (8.16).
 
 ### 8.10 Press row
 
-Whole row is a link when the item has a URL or scan (new tab, `↗`).
+What the row does depends on the item's content (2.6). The glyph after the
+publication tells the visitor which: `↓` opens here, `↗` leaves the site,
+`→` goes to another page of the site (10.2).
+
+| The item has | The row is | Glyph after the publication |
+|---|---|---|
+| An `article` that opens (8.17), on the Press page | A disclosure button; the panel unfolds under it | `↓`, turning to `↑` when open |
+| No article that opens, but a `url` or `scan` | A link, new tab | `↗` and hidden "(nouvelle fenêtre)" / "(new window)" |
+| Neither | Plain text, not focusable | None |
+
+On the film page, see 10.2 item 8.
+
 - Publication: its logo (8.15, row size), left-aligned, when it has one;
   otherwise its name in `title` style.
 - Description: `body`.
@@ -522,7 +534,8 @@ Whole row is a link when the item has a URL or scan (new tab, `↗`).
   publication cols 1–4, description cols 5–9, meta cols 10–12 right-aligned,
   first baselines aligned, 24 px vertical padding. 1 px ink rule between
   rows.
-- Hover (linked rows): the publication name becomes a highlight.
+- Hover (linked and opening rows): the publication name or logo becomes a
+  highlight. States of opening rows: 8.17.
 
 ### 8.11 Pull quote
 
@@ -696,6 +709,252 @@ size) or one fallback name, centred both ways.
 - Marked up as a `<ul>`; cells are not links.
 - Order from content. If the last row is incomplete, its empty cells stay
   empty (rules still drawn).
+
+### 8.17 Press article panel (2.6)
+
+**Decision.** The article opens in the list, not on its own page. Most
+items will hold a two-sentence excerpt or summary and a link, which would
+make a thin page each, and the list is what holds the press page together:
+the visitor keeps the years, the mastheads and their place. A URL fragment
+per item covers sharing. If many authorised full texts arrive later,
+article pages can be added from the same fields without a new model.
+
+**Where.** Press page only (10.3). On the film page the same items link to
+the Press page (10.2 item 8). Surface ground, like the page.
+
+**When a row opens.** The item has an `article` (13) with at least one of
+`body`, `excerpt`, `summary`. Otherwise the row stays exactly as in 8.10 (a
+link, or plain text), with no glyph and no hover suggesting it opens. The
+content decides the case; there is no case field.
+
+| Case | Content present | Panel, in this order (each block only if it has content) |
+|---|---|---|
+| a. Full text | `body` (requires `reproduction: "authorised"`) | Title, byline, summary\*, language label\*, paragraphs with figures, rights line, links, close button |
+| b. Excerpt | `excerpt`, no `body` | Title, byline, summary\*, language label\*, quoted excerpt, links |
+| c. Broadcast, podcast, or any summary only | `summary`, no `excerpt`, no `body` | Title (optional), byline, summary, links |
+| d. Nothing to read | No `article`, or none of the three | Not expandable (8.10) |
+
+\* Only when the article's language differs from the page's (Language,
+below).
+
+#### Markup
+
+```
+<li id="{slug}">
+  <h3 class="press-heading">
+    <button type="button" id="{slug}-button" class="row grid"
+            aria-expanded="false" aria-controls="{slug}-panel">
+      <span class="publication">{logo or name}<span class="glyph" aria-hidden="true">→</span></span>
+      <span class="description">…</span>
+      <span class="meta">…</span>
+    </button>
+  </h3>
+  <div id="{slug}-panel" class="panel" role="region" aria-labelledby="{slug}-button">
+    <div class="panel-clip"><div class="panel-body">…</div></div>
+  </div>
+</li>
+```
+
+- `{slug}` is the file name without `.json` (`2015-le-monde`); it is also
+  the fragment (Behaviour). Rows that do not open keep their 8.10 markup
+  and still carry `id="{slug}"` on the `li`, so a fragment can scroll to
+  them.
+- A `<button>` may only contain phrasing content: description and meta are
+  `<span>`s with `display: block`. The heading holds only the button.
+- Button reset: no border, no background, `font: inherit`, `color:
+  inherit`, `text-align: start`, `width: 100%`, `padding` as the 8.10 row,
+  `cursor: pointer`. The 8.10 layout applies to the button unchanged
+  (stacked below lg; cols 1–4, 5–9, 10–12 at lg). No ancestor of the button
+  clips overflow, so the focus ring is never cut.
+- The accessible name is the row's text (publication, description, meta,
+  hidden language). No extra visible label such as "Lire la suite": the
+  glyph and `aria-expanded` carry the state.
+- Heading levels: page `h1`, year `h2`, row `h3`, article title `h4`.
+
+#### Row states (opening rows)
+
+| State | Publication | Glyph | Rest of the row |
+|---|---|---|---|
+| Closed | As 8.10 | `→` turned 90° (points down) | As 8.10 |
+| Hover (only under `@media (hover: hover)`) | Highlight (6.4) on the name or behind the logo, as linked rows today | Unchanged | Unchanged; cursor pointer |
+| Focus-visible | Highlight | Unchanged | Focus ring (6.5) around the whole button: 3 px ink, offset 3 px |
+| Open | Highlight, kept while open: this is the "current item" use of 6.4 | Turned −90° (points up) | Unchanged |
+| Open + hover or focus | Highlight | Up | Ring on focus-visible |
+
+- Glyph: the text face's `→`, in the publication's `title` size and weight,
+  8 px after the logo or the name, in the place where `↗` sits on linked
+  rows; `display: inline-block`; ink. It is a flex item bound to the name,
+  so it never starts a line on its own. The open state is never shown by
+  colour alone: the glyph direction and `aria-expanded` carry it.
+- No rule between an open row and its panel. The 1 px ink rule of the next
+  row closes the panel.
+
+#### Panel measures
+
+The panel body sets `font-size` to `body` so that `ch` resolves in body
+text, then `max-width: 66ch` (about 670 px at 18 px, to be measured in
+the build; the cap, not the columns, sets the width from md). This is the
+site's body measure (3.2).
+
+| | 360 (base) | 768 (md) | 1280 (lg) |
+|---|---|---|---|
+| Text column | Container width (320 px) | Container, `max-width: 66ch` (≈ 670 of 704 px) | Grid cols 5–12, left edge on the description's, `max-width: 66ch` (≈ 670 of 792 px). Cols 1–4 stay empty |
+| Panel top padding (after the row's own bottom padding) | 12 px (20 + 12 = 32 px from the row text) | 12 px (32 px) | 16 px (24 + 16 = 40 px) |
+| Panel bottom padding (before the next row's rule) | 32 px | 40 px | 48 px |
+| Block gap (between the numbered blocks below) | 24 px | 32 px | 32 px |
+
+Blocks, top to bottom:
+
+| # | Block | Element | Style | Spacing |
+|---|---|---|---|---|
+| 1 | Title | `h4`, `lang` = article language | `lead` size (20 → 26 px), weight 700, line height 1.4, not uppercase, ink, `text-wrap: balance` | — |
+| 2 | Byline | `p` | `label`, muted, `tabular-nums`: date (`<time datetime>`), record dot (6.3), "Par {author}" / "By {author}". Either part alone without the dot; no byline when both are empty | 8 px under the title; block gap under the byline |
+| 3 | Summary | `p` (page language, no `lang`) | `body`. In cases a and b it is preceded, 12 px above, by the label "En bref" / "In short" (`label`, muted, no dot). In case c no label | Block gap |
+| 4 | Language label | `p` | `label`, muted, no dot: "En italien" / "In Italian" (13, `inLanguages`) | 12 px under it, the text it introduces |
+| 5a | Paragraphs (case a) | `div lang` > `p` | `body` (17 / 18 px, line height 1.6), ink; inline film titles as 3.2; 16 px between paragraphs | Block gap |
+| 5a | Figure (case a) | `figure` > `img` + `figcaption` | See Images, below | Block gap above and below |
+| 5b | Excerpt (case b) | `blockquote lang` > `p` | 6 px accent bar at left (as 8.11), 16 px gap at base, 24 px from md; Fraunces italic 400 at `lead` size, line height 1.4, ink; quotation marks of the article's language added by the component: fr « … » (both spaces U+00A0), it «…», en “…”; with two paragraphs, opening mark on the first, closing on the last, 12 px between them | Block gap |
+| 6 | Rights line (case a) | `p` | `small`, muted: "Texte reproduit avec l’autorisation de l’éditeur ({publication})." / "Text reproduced by permission of the publisher ({publication})." | Block gap above |
+| 7 | Links | `ul` of arrow links (8.7) | See Links | Block gap above |
+| 8 | Close (case a) | `button` | See Links | 16 px above |
+
+**Images (case a only).** Images are shown only with `body`; elsewhere the
+build warns and they are not rendered.
+- Natural ratio, never cropped, no `fit`/`focus`: `width: 100%` of the text
+  column, `height: auto` from `width`/`height`; if that would make it taller
+  than `min(80svh, 720px)`, it is limited to that height with `width: auto`
+  and stays left-aligned. No border, no shadow, radius 0.
+- Placed after paragraph `afterParagraph` (1-based); without it, after the
+  last paragraph, in content order.
+- Delivery as 7.4: WebP, widths 480, 768, 1152; `sizes="(min-width: 48rem)
+  680px, calc(100vw - 40px)"`; `loading="lazy"`, `decoding="async"`;
+  placeholder `--color-placeholder`. Alt text in both languages, required.
+- Caption, 8 px under the image, `small`, muted, max `66ch`: caption (page
+  language), record dot, "Photo : {credit}" / "Photo: {credit}" (French with
+  U+00A0 before the colon). Either part alone without the dot. No
+  `figcaption` when both are empty.
+
+**Links (block 7).** One arrow link per line at base and md, stacked with
+no gap (each is 44 px high); at lg, side by side, wrapping, 32 px column
+gap. Order:
+1. The original (`url`): label by `medium` (13, press panel copy), with the
+   duration for broadcasts ("Voir le reportage sur France 3 · 2:40"), then
+   `↗` (`t-arrow-out`, `aria-hidden`) instead of `→`, and visually hidden
+   "(nouvelle fenêtre)" / "(new window)". New tab, `rel="noopener
+   noreferrer"`. `linkLabel`, if set, replaces the label.
+2. The scan (`scan`), only when there is no `url`: "Voir la coupure de
+   presse" / "See the press clipping", same new-tab treatment.
+3. Extra `links`, in content order, same new-tab treatment.
+4. The film (`relatedFilm`): "Voir la fiche du film" / "See the film page",
+   internal, same tab, plain `→`.
+No players are embedded, ever (privacy, 7.5): broadcasts and podcasts are
+links out.
+
+**Close button (block 8, case a only).** Styled as an arrow link but a
+`<button>`: "Fermer l’article" / "Close the article", followed by `→`
+turned −90° (points up), `nav` style, underline 2 px offset 6 px,
+min-height 44 px, hover and focus highlight. Cases b and c have no close
+button: they are short and the row stays on screen.
+
+#### Motion
+
+- Technique: the `.panel` is `display: grid; grid-template-rows: 0fr`
+  (closed) or `1fr` (open); `.panel-clip` has `min-height: 0; overflow:
+  hidden`. The content is anchored at the top, so the bottom edge comes
+  down like a curtain. No fade, no slide of the text itself.
+  (`interpolate-size` is not used: Chromium only.)
+- Open: 320 ms, `cubic-bezier(0.2, 0, 0, 1)`. Close: 240 ms, same curve.
+  Same durations whatever the panel's height.
+- Glyph rotation: same duration and curve as the panel.
+- Hidden when closed: `visibility: hidden` on `.panel` once closed, so
+  nothing inside is focusable or read. Open: `transition: grid-template-rows
+  320ms …, visibility 0s`; close: `transition: grid-template-rows 240ms …,
+  visibility 0s 240ms`.
+- `prefers-reduced-motion: reduce`: 0 ms for the panel and the glyph; any
+  scroll in Behaviour is instant.
+- No animation when a panel opens because of the URL on arrival, or when it
+  closes to make room above the target (Behaviour).
+
+#### Behaviour
+
+- **Toggle.** A click, Enter or Space on the row opens its panel; again
+  closes it. Focus stays on the button in both cases.
+- **One at a time,** across the whole page (all years). Opening another row
+  closes the open one.
+- **Escape**, while focus is on an open row's button or inside its panel,
+  closes it; focus goes to (or stays on) the button.
+- **Scroll when another panel closes.**
+  - The open panel is **below** the row being opened: it folds with its
+    normal animation; nothing above the new row moves.
+  - The open panel is **above** it: before anything paints, record the new
+    row's `getBoundingClientRect().top`, close the old panel with no
+    transition, read the top again and `scrollBy(0, after − before)`
+    instantly. The new row stays at the same place on screen; then its panel
+    unfolds. (Do not rely on CSS scroll anchoring: Safari does not do it.)
+- **Scroll after opening.** If the panel's top + 160 px lies below the
+  visible bottom (viewport height minus `--notice-space`), scroll down by the
+  difference, but never so far that the row's top goes higher than 24 px
+  from the viewport top. Smooth; instant under reduced motion. Otherwise no
+  scroll.
+- **Close button.** Folds the panel and moves focus to the row's button
+  (`preventScroll`). If the row's top is then above the viewport, close
+  without animation and scroll so the row's top is 24 px from the viewport
+  top (instant).
+- **Fragment.** Opening sets the URL to `…/presse#{slug}` with
+  `history.replaceState` (no history entry: Back leaves the page, it does
+  not step through panels). Closing removes the fragment the same way.
+  Document title, canonical and `hreflang` never include the fragment.
+- **Arrival with a fragment** (first load, a shared link): the item with that
+  id opens without animation, the row is scrolled to the top with
+  `scroll-margin-top: 24px` (set on every `li`), focus is not moved (11, no
+  focus move on first load). A fragment naming a row that does not open just
+  scrolls to it. An unknown fragment is ignored. `hashchange` while on the
+  page does the same.
+- **Arrival from inside the site** (the film page link, 10.2): as above, and
+  focus moves to the row's button instead of the `h1` (the exception for
+  anchors in 11).
+- **Language switch.** The switcher's link to the other language keeps the
+  fragment (`/fr/presse#2015-le-monde` ↔ `/en/press#2015-le-monde`); slugs
+  are the same in both languages, so the same item is open.
+- **Prerender.** Panels are in the prerendered HTML, closed. Without
+  JavaScript they stay closed; this is accepted (the site needs JavaScript
+  for its interactions everywhere).
+- **Print.** As on screen: an open panel prints open; closed ones do not
+  print. Links print their text only.
+
+#### Language
+
+- Original-language text (`title`, `excerpt`, `body`) is shown as written,
+  never machine-translated, with `lang` = `articleLang` on its element.
+- When `articleLang` differs from the page language:
+  - the summary, if present, comes before the original text under "En
+    bref" / "In short";
+  - the language label ("En italien" / "In French"…) sits just above the
+    original text;
+  - the row's meta keeps its two-letter code and hidden text (8.10).
+- When they are the same, cases a and b show no summary and no language
+  label (the summary would repeat the text). Case c always shows its
+  summary: it is the content.
+- A summary is Sara's own short text in both languages (Content model). A
+  translation of a full article is a reproduction too, so it is not a
+  field; if a publisher authorises one, ask the designer.
+- Dates are formatted in the page language with the built-in
+  `Intl.DateTimeFormat`: fr "12 mars 2015" (day 1 as "1er mars 2015", which
+  `Intl` does not do), en "12 March 2015"; month only: "mars 2015" /
+  "March 2015".
+
+#### Content checks (build warnings)
+
+- `body` without `reproduction: "authorised"`: not rendered, build fails.
+- `excerpt` over 450 characters in total, or `summary` over 300 characters
+  in either language: warning.
+- `images` without `body`: warning, not rendered. Image without alt in both
+  languages: warning (11).
+- An opening item with no `url`, `scan` or `links`: warning (case b and c
+  need a way to the original).
+- `date` whose year is not `year`: warning.
+- No invented article text, ever, not even as a draft: until Sara supplies
+  real text, an item stays in case d.
 
 ---
 
@@ -876,7 +1135,11 @@ full-bleed under the head.
    `<details>`.
 7. Credits: section label; groups with `label` headings; rows role (`small`,
    muted) and name (`body`), 2 columns from md.
-8. Press about this film: section label; press rows (8.10).
+8. Press about this film: section label; press rows (8.10). Rows do not
+   open here (2.6). A row whose item opens on the Press page (8.17) is a
+   link, same tab, to `/fr/presse#{slug}` / `/en/press#{slug}`, with a
+   plain `→` after the publication (no hidden new-window text); hover as
+   linked rows. Other rows as 8.10.
 9. Previous / next: full-bleed, two halves side by side from md (stacked at
    base), surface **ink**, each a link: `label` "Film précédent" / "Film
    suivant" (muted-on-ink), 12 px, title in `title`, ground; padding 48 px
@@ -888,9 +1151,13 @@ top of each.
 
 ### 10.3 Press (`/fr/presse`, `/en/press`)
 
-Page head: `h1` "Presse" / "Press". Then press rows (8.10), newest first,
+Page head: `h1` "Presse" / "Press"; 24 px; one sentence in `lead` (cols
+1–7 at lg), as built. Then press rows (8.10), newest first,
 grouped by year: each year is an `h2` in `display`, muted, 64 px above, 16 px
 below, with a 2 px ink rule above the first row of the group.
+
+Rows with something to read open in place: press article panel (8.17), one
+at a time across the whole page, each addressable as `#{slug}`.
 
 ### 10.4 About (`/fr/a-propos`, `/en/about`)
 
@@ -1059,6 +1326,10 @@ SEO: see 12.
   programmatic focus only), title updates, scroll to top except for anchors.
   Not on first load.
 - Keyboard: everything operable; visible focus (6.5); bands pause on focus.
+- Press panels (8.17): disclosure pattern (button in the row heading,
+  `aria-expanded`, `aria-controls`, labelled region), Escape closes, focus
+  never moved by opening or closing except to the row button when the
+  panel's own close button disappears.
 - Moving content: bands are pausable by a visible control and stop under
   reduced motion (8.5).
 - Text over the hero image only on the scrim (9.1). Check the name and role
@@ -1157,7 +1428,73 @@ text field is bilingual.
   lead image; stills; poster; `published`; order.
 - **Press item:** publication; description; year; country; article language;
   URL or scan; related film. The `press` band lists unique publication names
-  in press order.
+  in press order. **New (2.6):** optional `article`, below.
+
+**Press item `article` (2.6).** One optional object in each
+`content/press/{slug}.json`; absent means case d (8.17). Existing fields
+are unchanged (`url` and `scan` stay at the top level and feed the panel's
+links). "Original" = a plain string in the article's language
+(`articleLang`), not translated. "Text" = `{ "fr": …, "en": … }`, both
+required.
+
+| Field | Type | Required | Language | Notes |
+|---|---|---|---|---|
+| `medium` | `"print"` \| `"online"` \| `"tv"` \| `"radio"` \| `"podcast"` | Yes | — | Chooses the label of the link to the original |
+| `title` | string | Yes in cases a and b; optional in c | Original | The article's or programme's own title, as published |
+| `date` | string `YYYY-MM-DD` or `YYYY-MM` | No | — | Publication or broadcast date; its year should equal `year` |
+| `author` | string | No | — | Name only, no "Par" |
+| `summary` | Text | Yes in case c; optional in a and b | FR and EN | Sara's own words, 1 to 3 sentences, max 300 characters each |
+| `excerpt` | string[] (1 or 2 paragraphs) | Case b | Original | Short quotation, max 450 characters in total, without outer quotation marks |
+| `body` | string[] (paragraphs) | Case a | Original | Full text; only with `reproduction` |
+| `reproduction` | `"authorised"` | Yes when `body` is set | — | Sara confirms the publisher's written permission |
+| `_rights` | string | No | — | Internal note (who authorised, when); never displayed, like other `_` fields |
+| `images` | array of image (below) | No | — | Case a only |
+| `duration` | string `m:ss` | No | — | Broadcasts and podcasts; appended to the link label |
+| `linkLabel` | Text | No | FR and EN | Replaces the default label of the link to the original |
+| `links` | array of `{ "label": Text, "url": string }` | No | FR and EN labels | Further external links (e.g. the programme page) |
+
+Image in `article.images`: the usual image reference (`src`, `width`,
+`height`, `alt` Text, optional `widths`), plus optional `caption` (Text),
+optional `credit` (string, the photographer or agency, not translated) and
+optional `afterParagraph` (integer, 1-based). `fit` and `focus` are not
+used.
+
+Example (case b, shape only; the text values are not real):
+
+```json
+"article": {
+  "medium": "print",
+  "title": "…",
+  "date": "2015-03-12",
+  "author": "…",
+  "summary": { "fr": "…", "en": "…" },
+  "excerpt": ["…"]
+}
+```
+
+**Press panel copy (2.6),** in `content/pages/press.json` under `panel`,
+draft wording to be validated by Sara. `{publication}`, `{author}`,
+`{credit}` are replaced by the item's values.
+
+| Key | FR | EN |
+|---|---|---|
+| `read` (`print`, `online`) | Lire l’article dans {publication} | Read the article in {publication} |
+| `watch` (`tv`) | Voir le reportage sur {publication} | Watch the report on {publication} |
+| `listenRadio` (`radio`) | Écouter l’émission sur {publication} | Listen to the programme on {publication} |
+| `listenPodcast` (`podcast`) | Écouter le podcast sur {publication} | Listen to the podcast on {publication} |
+| `scan` | Voir la coupure de presse | See the press clipping |
+| `film` | Voir la fiche du film | See the film page |
+| `close` | Fermer l’article | Close the article |
+| `inShort` | En bref | In short |
+| `by` | Par {author} | By {author} |
+| `photo` | Photo : {credit} (the space before the colon is U+00A0) | Photo: {credit} |
+| `reproduced` | Texte reproduit avec l’autorisation de l’éditeur ({publication}). | Text reproduced by permission of the publisher ({publication}). |
+
+The new-window hint is the existing `site.ui.newWindow` ("(nouvelle
+fenêtre)" / "(new window)"). New in `content/site.json`, beside
+`articleLanguages`: `inLanguages`, the language label of 8.17, one entry
+per article language: `fr`: "En français" / "In French"; `it`: "En
+italien" / "In Italian".
 - **Organisation (new, replaces Collaboration):** name; optional logo
   (`src`, `width`, `height`, optional `scale`); kind (`client` | `press`);
   optional role and description (shown in the name wall); order; `home`
@@ -1177,8 +1514,10 @@ Per-film values live in the content files, not here.
 ## 14. Dependencies and defaults
 
 No dependency is required: no UI framework, icon set, animation or carousel
-library, video SDK or font package. Glyphs used as text: `→ ← ↗`. Dots,
-pause and play icons are CSS shapes.
+library, video SDK or font package. Glyphs used as text: `→ ← ↗`, and `→`
+turned to point down or up (8.17). Dots, pause and play icons are CSS
+shapes. Press panel dates use the browser's `Intl.DateTimeFormat`; the
+panel animation is CSS (8.17).
 
 | When this is missing | Use |
 |---|---|
@@ -1203,6 +1542,13 @@ pause and play icons are CSS shapes.
 
 ## Change log
 
+- 2.6 (2026-11-26), Sara's request to read press articles on the site:
+  press rows open in place into an article panel, one at a time, each with
+  its own `#{slug}` (8.17, new); press row behaviours and glyphs (8.10);
+  film page press rows link to the Press page item (10.2); Press page head
+  documents the intro sentence as built (10.3); motion and accessibility
+  rules for the panel (6.7, 11); optional `article` object, panel copy and
+  `inLanguages` (13); dates with `Intl` (14).
 - 2.5 (2026-11-17), after the QA review of the live site: Visual Stories
   page specified (10.8, 7.2, 12, 13); navigation has five items (8.2, 8.4);
   home showreel marked under review with options a, b, c (7.5), film pages

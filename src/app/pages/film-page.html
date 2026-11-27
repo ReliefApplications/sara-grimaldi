@@ -184,7 +184,7 @@
             <h2 class="section-label t-label" id="press-label">{{ page.labels.press }}</h2>
             <ul class="press-rows">
               @for (item of press(); track item.slug) {
-                <li><app-press-row [item]="item" /></li>
+                <li><app-press-row [item]="item" context="film" /></li>
               }
             </ul>
           </section>

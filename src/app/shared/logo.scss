@@ -65,6 +65,13 @@ img {
   object-fit: contain;
 }
 
+// A press row always leaves the logo its whole box, so no percentage here:
+// the logo's own box then shrinks to the image, and what follows it (the
+// arrow, the highlight) fits the visible logo (8.10, 8.17).
+:host(.row) img {
+  max-width: min(calc(var(--box-w) * var(--logo-scale, 1)), var(--logo-w));
+}
+
 // On the ground: in their own colours, blended so that a white box around a
 // logo disappears into the field.
 :host(.grid) img {

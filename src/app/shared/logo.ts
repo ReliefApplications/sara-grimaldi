@@ -10,7 +10,8 @@ import { ContentService } from '../core/content.service';
  */
 @Component({
   selector: 'app-logo',
-  host: { '[class]': 'size()' },
+  // "named": no logo in content, the name is shown in type.
+  host: { '[class]': 'size()', '[class.named]': '!logo()' },
   template: `
     @if (logo(); as logo) {
       <img

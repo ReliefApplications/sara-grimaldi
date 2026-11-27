@@ -1,0 +1,34 @@
+{
+  "_note": "TEST FIXTURE, never published: see tools/fixtures/README.md. Every text in this file is fictional.",
+  "publication": "Télé Essai",
+  "year": 2025,
+  "order": 0,
+  "country": {
+    "fr": "France",
+    "en": "France"
+  },
+  "articleLang": "fr",
+  "description": {
+    "fr": "Reportage de test",
+    "en": "Test TV report"
+  },
+  "url": "https://example.org/test-fixture/tele-essai",
+  "article": {
+    "medium": "tv",
+    "date": "2025-06-12",
+    "duration": "2:40",
+    "summary": {
+      "fr": "Résumé de test d’un reportage : lorem ipsum dolor sit amet, consectetur adipiscing elit. Ce reportage n’existe pas.",
+      "en": "Test summary of a TV report: lorem ipsum dolor sit amet, consectetur adipiscing elit. This report does not exist."
+    },
+    "links": [
+      {
+        "label": {
+          "fr": "Page de test de l’émission",
+          "en": "Test programme page"
+        },
+        "url": "https://example.org/test-fixture/tele-essai-programme"
+      }
+    ]
+  }
+}

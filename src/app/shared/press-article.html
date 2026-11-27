@@ -1,0 +1,84 @@
+@let press = item();
+@let text = article();
+@if (copy(); as copy) {
+  <!-- 1, 2. Title in its own language, then date and author -->
+  @if (text.title || date() || author()) {
+    <div class="head">
+      @if (text.title) {
+        <h4 class="title" [attr.lang]="press.articleLang">{{ text.title }}</h4>
+      }
+      @if (date() || author()) {
+        <!-- prettier-ignore -->
+        <p class="t-label t-muted t-tabular">@if (date(); as date) {<time [attr.datetime]="text.date">{{ date }}</time>}@if (date() && author()) {&#8288;<span class="dot" aria-hidden="true"></span>}@if (author(); as author) {<span>{{ author }}</span>}</p>
+      }
+    </div>
+  }
+
+  <!-- 3. Summary: the content of a broadcast, or "In short" before another language -->
+  @if (summary(); as summary) {
+    <div class="group">
+      @if (kind() !== 'summary') {
+        <p class="t-label t-muted">{{ copy.inShort }}</p>
+      }
+      <p><app-inline-text [text]="summary" /></p>
+    </div>
+  }
+
+  <!-- 4, 5. The original: full text with its images, or the quoted excerpt -->
+  @if (kind() === 'full' || kind() === 'excerpt') {
+    <div class="group">
+      @if (languageLabel(); as label) {
+        <p class="t-label t-muted">{{ label }}</p>
+      }
+      @if (kind() === 'full') {
+        <div class="full">
+          @for (segment of segments(); track $index) {
+            @if (segment.kind === 'paragraphs') {
+              <div class="paragraphs" [attr.lang]="press.articleLang">
+                @for (paragraph of segment.paragraphs; track $index) {
+                  <p><app-inline-text [text]="paragraph" /></p>
+                }
+              </div>
+            } @else {
+              <figure appPressFigure [image]="segment.image"></figure>
+            }
+          }
+        </div>
+      } @else {
+        <blockquote class="excerpt" [attr.lang]="press.articleLang">
+          @for (paragraph of excerpt(); track $index) {
+            <p>{{ paragraph }}</p>
+          }
+        </blockquote>
+      }
+    </div>
+  }
+
+  <!-- 6. Rights line of a full text -->
+  @if (kind() === 'full') {
+    <p class="t-small t-muted">{{ rights() }}</p>
+  }
+
+  <!-- 7. Links: the original (or its scan), further links, the film -->
+  @if (links().length) {
+    <ul class="links">
+      @for (link of links(); track $index) {
+        <li>
+          @if (link.url) {
+            <a appArrowLink arrow="out" [href]="link.url" target="_blank" rel="noopener noreferrer"
+              >{{ link.label }}<span class="visually-hidden"> {{ site()?.ui?.newWindow }}</span></a
+            >
+          } @else {
+            <a appArrowLink [routerLink]="link.route">{{ link.label }}</a>
+          }
+        </li>
+      }
+    </ul>
+  }
+
+  <!-- 8. Fold a full text -->
+  @if (kind() === 'full') {
+    <!-- prettier-ignore -->
+    <button type="button" class="close" appArrowLink arrow="up" (click)="closed.emit()">{{ copy.close }}</button>
+  }
+}

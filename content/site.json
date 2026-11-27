@@ -192,6 +192,20 @@
       "en": "article in English"
     }
   },
+  "inLanguages": {
+    "fr": {
+      "fr": "En français",
+      "en": "In French"
+    },
+    "it": {
+      "fr": "En italien",
+      "en": "In Italian"
+    },
+    "en": {
+      "fr": "En anglais",
+      "en": "In English"
+    }
+  },
   "privacyNotice": {
     "enabled": true,
     "version": "2",

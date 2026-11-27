@@ -1,0 +1,15 @@
+{
+  "_note": "TEST FIXTURE, never published: see tools/fixtures/README.md. Every text in this file is fictional. It borrows an existing logo file only to show a row with a logo.",
+  "name": "Gazzetta di Prova",
+  "kind": "press",
+  "order": 999,
+  "home": false,
+  "logo": {
+    "src": "images/logos/la-stampa.webp",
+    "size": [296, 36],
+    "alt": {
+      "fr": "Gazzetta di Prova",
+      "en": "Gazzetta di Prova"
+    }
+  }
+}

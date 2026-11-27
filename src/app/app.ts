@@ -8,6 +8,7 @@ import { CurrentRouteService } from './core/current-route';
 import { HeadingFocusService } from './core/page-heading';
 import { PageMeta, SeoService } from './core/seo.service';
 import { pageLink } from './core/site-routes';
+import { PRESS_ANCHOR_OFFSET } from './core/press-article';
 import { SiteFooter } from './layout/site-footer';
 import { SiteHeader } from './layout/site-header';
 import { PrivacyNotice } from './layout/privacy-notice';
@@ -34,8 +35,12 @@ export class App {
 
   constructor() {
     inject(HeadingFocusService);
-    // Anchor targets stop 96 px below the top of the window (design system, 6).
-    inject(ViewportScroller).setOffset([0, 96]);
+    // Anchor targets stop 96 px below the top of the window (design system, 6);
+    // on the Press page an item stops 24 px below it (8.17).
+    inject(ViewportScroller).setOffset(() => [
+      0,
+      this.route.page() === 'press' ? PRESS_ANCHOR_OFFSET : 96,
+    ]);
     effect(() => {
       const meta = this.pageMeta();
       if (meta) {

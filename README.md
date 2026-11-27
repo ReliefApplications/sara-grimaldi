@@ -86,6 +86,12 @@ Other content:
   name of the film it talks about) and `"url"` (the link to the article) are
   optional. Items are listed most recent year first; for two items of the
   same year, add `"order": 1`, `"order": 2` to choose.
+- **Press articles** (read on the site): add an `"article"` block to a press
+  item and its row on the Press page opens to show it: a short summary (for a
+  TV report, a radio show or a podcast), an excerpt, or, only with the
+  publisher's written permission, the full text with its images. Without the
+  block the row does not open. How to write it, with examples:
+  `content/README.md`. Never write an article text you do not have.
 - **Organisations** (clients and media): each file has a `"name"`, a
   `"kind"` (`client` or `press`), an `"order"`, and `"home": true` to show
   it in the grid of the home page. `"role"` says what Sara did for it; the
@@ -227,7 +233,8 @@ deployment → Source: GitHub Actions**.
   "noindex" tag.
 - **Safety check.** After each build `tools/check-dist.mjs` scans the files
   about to be published and stops the deployment if it finds anything from
-  an unpublished film or a hidden block, a `_note`, a file that should not
+  an unpublished film or a hidden block, a `_note`, a text of the test press
+  items (`tools/fixtures/`), a file that should not
   be there, a page without title, description or language links, or a site
   address in `http://` instead of `https://`.
 - **Unknown addresses.** GitHub Pages serves `404.html` for anything that is
@@ -276,3 +283,16 @@ SITE_URL=https://saragrimaldi.com SITE_NOINDEX=false npm run build -- --base-hre
   imports it directly (Node runs the TypeScript file as is), so it must
   contain constants only.
 - No component contains copy: add new wording to a content file.
+- Press article panel (design system 8.17): `src/app/pages/press-page.ts`
+  (one open at a time, `#slug` in the address, scrolling, focus),
+  `src/app/shared/press-row.*` (the row as a button, a link or plain text),
+  `src/app/shared/press-article.*` and `press-figure.ts` (the panel's
+  content), `src/app/core/press-article.ts` (case, dates, quotation marks).
+  The build checks of the `"article"` block are in `tools/build-content.mjs`
+  (`checkPressArticle`).
+- Test press items: none of the real items has an article yet, so
+  `tools/fixtures/` holds fictional ones (one per case). See them with
+  `npm start -- --fixtures`; the unit tests read them directly. They are
+  never published: a production build refuses `--fixtures`, and
+  `tools/check-dist.mjs` stops the deployment if any of their texts is found
+  in the build (`tools/fixtures/README.md`).

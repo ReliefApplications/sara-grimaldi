@@ -1,9 +1,16 @@
 @let press = item();
 <ng-template #body>
   <h3 class="publication t-title">
-    <app-logo class="publication-mark" [name]="press.publication" size="row" />
-    @if (link()) {
-      <span class="t-arrow-out" aria-hidden="true">→</span>
+    <!-- The glyph is bound to the name's last word (U+2060 word joiner). -->
+    <span class="publication-line"
+      ><app-logo class="publication-mark" [name]="press.publication" size="row" />
+      @if (kind() === 'external') {
+        <span class="glyph" aria-hidden="true">&#8288;<span class="t-arrow-out">→</span></span>
+      } @else if (kind() === 'internal') {
+        <span class="glyph" aria-hidden="true">&#8288;→</span>
+      }
+    </span>
+    @if (kind() === 'external') {
       <span class="visually-hidden">{{ site()?.ui?.newWindow }}</span>
     }
   </h3>
@@ -14,12 +21,59 @@
   <p class="meta t-label t-muted t-tabular"><app-dot-line [items]="meta()" />@if (otherLanguage(); as language) {<span class="visually-hidden"> – {{ language }}</span>}</p>
 </ng-template>
 
-@if (link(); as href) {
-  <a class="row grid linked" [href]="href" target="_blank" rel="noopener noreferrer">
-    <ng-container [ngTemplateOutlet]="body" />
-  </a>
-} @else {
-  <div class="row grid">
-    <ng-container [ngTemplateOutlet]="body" />
-  </div>
+@switch (kind()) {
+  @case ('disclosure') {
+    <!-- The row is the button of its article (8.17): spans only, inside a button. -->
+    <h3 class="press-heading">
+      <button
+        type="button"
+        class="row grid disclosure"
+        [class.instant]="instant()"
+        [id]="press.slug + '-button'"
+        [attr.aria-expanded]="open()"
+        [attr.aria-controls]="press.slug + '-panel'"
+        (click)="toggled.emit()"
+      >
+        <span class="publication t-title"
+          ><span class="publication-line"
+            ><app-logo class="publication-mark" [name]="press.publication" size="row" /><span
+              class="glyph"
+              aria-hidden="true"
+              >&#8288;<span class="turn">→</span></span
+            ></span
+          ></span
+        >
+        <span class="description t-body"><app-inline-text [text]="press.description" /></span>
+        <!-- prettier-ignore -->
+        <span class="meta t-label t-muted t-tabular"><app-dot-line [items]="meta()" />@if (otherLanguage(); as language) {<span class="visually-hidden"> – {{ language }}</span>}</span>
+      </button>
+    </h3>
+    <div
+      class="panel"
+      role="region"
+      [class.open]="open()"
+      [class.instant]="instant()"
+      [id]="press.slug + '-panel'"
+      [attr.aria-labelledby]="press.slug + '-button'"
+    >
+      <div class="panel-clip">
+        <app-press-article [item]="press" (closed)="closeRequested.emit({ fromPanel: true })" />
+      </div>
+    </div>
+  }
+  @case ('internal') {
+    <a class="row grid linked" [routerLink]="route.link('press')" [fragment]="press.slug">
+      <ng-container [ngTemplateOutlet]="body" />
+    </a>
+  }
+  @case ('external') {
+    <a class="row grid linked" [href]="link()" target="_blank" rel="noopener noreferrer">
+      <ng-container [ngTemplateOutlet]="body" />
+    </a>
+  }
+  @default {
+    <div class="row grid">
+      <ng-container [ngTemplateOutlet]="body" />
+    </div>
+  }
 }

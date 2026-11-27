@@ -1,0 +1,31 @@
+{
+  "_note": "TEST FIXTURE, never published: see tools/fixtures/README.md. Every text in this file is fictional.",
+  "publication": "Journal Témoin",
+  "year": 2015,
+  "order": 0,
+  "country": {
+    "fr": "France",
+    "en": "France"
+  },
+  "articleLang": "fr",
+  "description": {
+    "fr": "Article de test (extrait) sur la campagne *Endométriose - Parlons en*",
+    "en": "Test article (excerpt) about the campaign *Endométriose - Parlons en*"
+  },
+  "url": "https://example.org/test-fixture/journal-temoin",
+  "relatedFilm": "endometriose-parlons-en",
+  "article": {
+    "medium": "online",
+    "title": "Titre de test : lorem ipsum dolor sit amet",
+    "date": "2015-03",
+    "author": "Auteur Témoin",
+    "summary": {
+      "fr": "Résumé de test d’un extrait : lorem ipsum dolor sit amet. Cet article n’existe pas.",
+      "en": "Test summary of an excerpt: lorem ipsum dolor sit amet. This article does not exist."
+    },
+    "excerpt": [
+      "Extrait de test, premier paragraphe : lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.",
+      "Extrait de test, second paragraphe : ut enim ad minim veniam, quis nostrud exercitation ullamco laboris."
+    ]
+  }
+}

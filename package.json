@@ -8,7 +8,7 @@
     "start": "node tools/start.mjs",
     "build": "node tools/build-content.mjs --production && ng build",
     "postbuild": "node tools/spa-fallback.mjs && node tools/check-dist.mjs",
-    "test": "npm run content && ng test",
+    "test": "npm run content && node --test tools/build-content.test.mjs && ng test",
     "format": "prettier --write \"src/**/*.{ts,html,scss}\" \"content/**/*.json\"",
     "format:check": "prettier --check \"src/**/*.{ts,html,scss}\" \"content/**/*.json\""
   },

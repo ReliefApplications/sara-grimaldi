@@ -79,6 +79,31 @@ export const FILM_LABEL_KEYS = [
   ...FILM_DATA_KEYS,
 ] as const;
 
+/**
+ * What a press item is (design system, 13): it chooses the wording of the
+ * link to the original in the article panel ("Lire l’article…", "Voir le
+ * reportage…").
+ */
+export const PRESS_MEDIA = ['print', 'online', 'tv', 'radio', 'podcast'] as const;
+
+/** Keys of `panel` in pages/press.json: the wording of the press article panel (8.17). */
+export const PRESS_PANEL_KEYS = [
+  'read',
+  'watch',
+  'listenRadio',
+  'listenPodcast',
+  'scan',
+  'film',
+  'close',
+  'inShort',
+  'by',
+  'photo',
+  'reproduced',
+] as const;
+
+/** Limits of the press article panel (8.17); longer texts make the build warn. */
+export const PRESS_LIMITS = { summary: 300, excerpt: 450, excerptParagraphs: 2 };
+
 /** The legal notice and the privacy policy share one layout and one file shape. */
 export const LEGAL_PAGE_IDS = ['legal', 'privacy'] as const;
 
@@ -107,7 +132,7 @@ export const PROSE_FIELDS: Record<string, string[]> = {
   'pages/legal': legalProse,
   'pages/privacy': legalProse,
   films: ['synopsis', 'statement'],
-  press: ['description'],
+  press: ['description', 'article.summary', 'article.body[]'],
   organisations: ['role'],
   'in-development': ['description'],
 };
@@ -165,7 +190,7 @@ export const REQUIRED = {
       'familyNavLabel',
       ...FILM_LABEL_KEYS.map((key) => `labels.${key}`),
     ],
-    press: [...seo, 'heading', 'intro'],
+    press: [...seo, 'heading', 'intro', ...PRESS_PANEL_KEYS.map((key) => `panel.${key}`)],
     about: [
       ...seo,
       'heading',

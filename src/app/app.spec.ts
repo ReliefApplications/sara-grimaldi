@@ -15,6 +15,12 @@ import notFound from '../../.generated/content/pages/not-found.json';
 import pressPage from '../../.generated/content/pages/press.json';
 import privacy from '../../.generated/content/pages/privacy.json';
 import site from '../../.generated/content/site.json';
+// Test items, never published (tools/fixtures/README.md).
+import fixtureBroadcast from '../../tools/fixtures/press/test-broadcast.json';
+import fixtureExcerpt from '../../tools/fixtures/press/test-excerpt.json';
+import fixtureFullText from '../../tools/fixtures/press/test-full-text.json';
+import fixtureNothing from '../../tools/fixtures/press/test-nothing-to-read.json';
+import fixturePodcast from '../../tools/fixtures/press/test-podcast.json';
 import { App } from './app';
 import { routes } from './core/site-routes';
 
@@ -35,6 +41,22 @@ const CONTENT: Record<string, object> = {
   'content/collections/in-development.json': inDevelopment,
   'content/collections/organisations.json': organisations,
 };
+
+/** The real press items and the test items, newest first, as the build sorts them. */
+const PRESS_WITH_FIXTURES = [
+  ...press,
+  ...Object.entries({
+    'test-full-text': fixtureFullText,
+    'test-excerpt': fixtureExcerpt,
+    'test-broadcast': fixtureBroadcast,
+    'test-podcast': fixturePodcast,
+    'test-nothing-to-read': fixtureNothing,
+  }).map(([slug, entry]) => ({ slug, ...entry })),
+].sort((a, b) => b.year - a.year || orderOf(a) - orderOf(b));
+
+function orderOf(item: object): number {
+  return (item as { order?: number }).order ?? Infinity;
+}
 
 describe('App', () => {
   let fixture: ComponentFixture<App>;
@@ -59,6 +81,9 @@ describe('App', () => {
 
   beforeEach(() => {
     localStorage.clear();
+    // jsdom does not scroll.
+    vi.spyOn(window, 'scrollBy').mockImplementation(() => undefined);
+    history.replaceState(null, '', '/');
     TestBed.configureTestingModule({
       providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
     });
@@ -300,5 +325,246 @@ describe('App', () => {
     expect(notice()).toBeNull();
     expect(localStorage.getItem('sg-privacy-notice')).toBe(site.privacyNotice.version);
     expect(localStorage.length).toBe(1);
+  });
+  describe('press article panel', () => {
+    const url = 'content/collections/press.json';
+    const button = (slug: string) => page.querySelector<HTMLButtonElement>(`#${slug}-button`);
+    const panel = (slug: string) => page.querySelector<HTMLElement>(`#${slug}-panel`);
+    const isOpen = (slug: string) =>
+      button(slug)?.getAttribute('aria-expanded') === 'true' &&
+      !!panel(slug)?.classList.contains('open');
+
+    async function act(element: Element | null, key?: string): Promise<void> {
+      if (key) {
+        element?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+      } else {
+        (element as HTMLElement | null)?.click();
+      }
+      await fixture.whenStable();
+    }
+
+    beforeEach(() => {
+      CONTENT[url] = PRESS_WITH_FIXTURES;
+    });
+    afterEach(() => {
+      CONTENT[url] = press;
+    });
+
+    it('leaves the real items, which have nothing to read yet, as they were', async () => {
+      CONTENT[url] = press;
+      await open('/fr/presse');
+      expect(page.querySelector('app-press-row button, app-press-row .panel')).toBeNull();
+      // Every row can still be reached by its address.
+      expect(page.querySelectorAll('main li[id]').length).toBe(press.length);
+      expect(page.querySelector('li[id="2015-le-monde"] app-press-row')).not.toBeNull();
+    });
+
+    it('does not open an item whose article has nothing to read (case d)', async () => {
+      await open('/fr/presse');
+      const row = page.querySelector('#test-nothing-to-read');
+      expect(row?.querySelector('button')).toBeNull();
+      expect(row?.querySelector('a.linked')?.getAttribute('target')).toBe('_blank');
+      expect(row?.querySelector('.panel')).toBeNull();
+    });
+
+    it('marks up an opening row as the button of a labelled region', async () => {
+      await open('/fr/presse');
+      const heading = button('test-excerpt')?.parentElement;
+      expect(heading?.tagName).toBe('H3');
+      expect(heading?.children.length).toBe(1);
+      expect(button('test-excerpt')?.getAttribute('aria-controls')).toBe('test-excerpt-panel');
+      expect(button('test-excerpt')?.getAttribute('aria-expanded')).toBe('false');
+      expect(button('test-excerpt')?.querySelector('.glyph')?.getAttribute('aria-hidden')).toBe(
+        'true',
+      );
+      expect(panel('test-excerpt')?.getAttribute('role')).toBe('region');
+      expect(panel('test-excerpt')?.getAttribute('aria-labelledby')).toBe('test-excerpt-button');
+      // In the page, closed, so that its text is in the prerendered HTML.
+      expect(panel('test-excerpt')?.textContent).toContain('Extrait de test');
+    });
+
+    it('opens an article with its row and closes it with a second press', async () => {
+      await open('/fr/presse');
+      await act(button('test-excerpt'));
+      expect(isOpen('test-excerpt')).toBe(true);
+      expect(location.hash).toBe('#test-excerpt');
+      await act(button('test-excerpt'));
+      expect(isOpen('test-excerpt')).toBe(false);
+      expect(location.hash).toBe('');
+    });
+
+    it('keeps one article open at a time across the page', async () => {
+      await open('/fr/presse');
+      await act(button('test-broadcast'));
+      await act(button('test-excerpt'));
+      expect(isOpen('test-excerpt')).toBe(true);
+      expect(isOpen('test-broadcast')).toBe(false);
+      expect(page.querySelectorAll('.panel.open').length).toBe(1);
+      expect(location.hash).toBe('#test-excerpt');
+    });
+
+    it('closes with Escape, from the row or from inside the article', async () => {
+      await open('/fr/presse');
+      await act(button('test-excerpt'));
+      await act(button('test-excerpt'), 'Escape');
+      expect(isOpen('test-excerpt')).toBe(false);
+
+      await act(button('test-full-text'));
+      const link = panel('test-full-text')!.querySelector<HTMLElement>('a')!;
+      link.focus();
+      await act(link, 'Escape');
+      expect(isOpen('test-full-text')).toBe(false);
+      expect(document.activeElement).toBe(button('test-full-text'));
+    });
+
+    it('folds a full text with its own button and gives focus back to the row', async () => {
+      await open('/fr/presse');
+      await act(button('test-full-text'));
+      const close = panel('test-full-text')!.querySelector('button.close');
+      // No space is drawn between the label and its arrow.
+      expect(close?.querySelector('.text')?.textContent).toBe('Fermer l’article');
+      await act(close);
+      expect(isOpen('test-full-text')).toBe(false);
+      expect(document.activeElement).toBe(button('test-full-text'));
+      expect(location.hash).toBe('');
+    });
+
+    it('opens the item named in the address on arrival, without moving the focus', async () => {
+      await open('/fr/presse#test-excerpt');
+      expect(isOpen('test-excerpt')).toBe(true);
+      expect(document.activeElement).not.toBe(button('test-excerpt'));
+    });
+
+    it('ignores an unknown address and only scrolls to a row that does not open', async () => {
+      await open('/fr/presse#nothing-here');
+      expect(page.querySelectorAll('.panel.open').length).toBe(0);
+      await open('/fr/presse#test-nothing-to-read');
+      expect(page.querySelectorAll('.panel.open').length).toBe(0);
+    });
+
+    it('links a film page row to the item on the Press page, and focuses it on arrival', async () => {
+      await open('/fr/films/immunity');
+      const row = page.querySelector('app-press-row a[href="/fr/presse#test-full-text"]');
+      expect(row).not.toBeNull();
+      expect(row?.getAttribute('target')).toBeNull();
+      expect(row?.textContent).not.toContain('nouvelle fenêtre');
+      expect(page.querySelector('app-press-row button, app-press-row .panel')).toBeNull();
+      // A row with nothing to read stays as it was (8.10).
+      expect(page.querySelectorAll('app-press-row div.row').length).toBe(
+        press.filter((item) => item.relatedFilm === 'immunity').length,
+      );
+
+      await open('/fr/presse#test-full-text');
+      expect(isOpen('test-full-text')).toBe(true);
+      expect(document.activeElement).toBe(button('test-full-text'));
+    });
+
+    it('keeps the open article when switching language', async () => {
+      await open('/fr/presse');
+      await act(button('test-excerpt'));
+      const switcher = page.querySelector('header app-language-switcher a[hreflang="en"]');
+      expect(switcher?.getAttribute('href')).toBe('/en/press#test-excerpt');
+      await act(button('test-excerpt'));
+      expect(switcher?.getAttribute('href')).toBe('/en/press');
+    });
+
+    it('keeps only a fragment that names a press item when switching language', async () => {
+      const switcher = () => page.querySelector('header app-language-switcher a[hreflang="en"]');
+      await open('/fr/presse#nope');
+      expect(switcher()?.getAttribute('href')).toBe('/en/press');
+      await open('/fr/presse#test-nothing-to-read');
+      expect(switcher()?.getAttribute('href')).toBe('/en/press#test-nothing-to-read');
+    });
+
+    it('shows a full text in its own language, with its images, rights line and links', async () => {
+      await open('/fr/presse');
+      const article = panel('test-full-text')!;
+      expect(article.querySelector('h4')?.getAttribute('lang')).toBe('it');
+      expect(article.querySelector('time')?.getAttribute('datetime')).toBe('2019-03-01');
+      expect(article.querySelector('time')?.textContent).toBe('1er mars 2019');
+      expect(article.textContent).toContain('Par Autrice di Prova');
+      // In another language: "En bref", the summary, then "En italien" above the text.
+      expect(article.textContent).toContain('En bref');
+      expect(article.textContent).toContain('Résumé de test');
+      expect(article.textContent).toContain('En italien');
+      const blocks = [...article.querySelectorAll('.full > *')].map((block) => block.tagName);
+      expect(blocks).toEqual(['DIV', 'FIGURE', 'DIV', 'FIGURE', 'DIV']);
+      expect(article.querySelector('.paragraphs')?.getAttribute('lang')).toBe('it');
+      expect(article.querySelector('.paragraphs cite')?.textContent).toBe('Immunity');
+      const image = article.querySelector('figure img');
+      expect(image?.getAttribute('loading')).toBe('lazy');
+      expect(image?.getAttribute('sizes')).toBe('(min-width: 48rem) 680px, calc(100vw - 40px)');
+      expect(article.querySelector('figcaption')?.textContent).toBe(
+        'Légende de test\u2060Photo\u00A0: Fotografa di Prova',
+      );
+      expect(article.textContent).toContain(
+        'Texte reproduit avec l’autorisation de l’éditeur (Gazzetta di Prova).',
+      );
+      const links = [...article.querySelectorAll('.links a')];
+      expect(links.map((link) => link.querySelector('.text')?.textContent)).toEqual([
+        'Lire l’article dans Gazzetta di Prova (nouvelle fenêtre)',
+        'Lien de test supplémentaire (nouvelle fenêtre)',
+        'Voir la fiche du film',
+      ]);
+      expect(links[0].getAttribute('rel')).toBe('noopener noreferrer');
+      expect(links[2].getAttribute('href')).toBe('/fr/films/immunity');
+    });
+
+    it('quotes an excerpt, with a summary only in the other language', async () => {
+      await open('/fr/presse');
+      let article = panel('test-excerpt')!;
+      expect(article.querySelector('blockquote')?.getAttribute('lang')).toBe('fr');
+      expect(article.querySelector('blockquote p')?.textContent).toMatch(/^« Extrait/);
+      expect(article.querySelector('blockquote p:last-child')?.textContent).toMatch(/ »$/);
+      // Same language as the page: no summary, no language label, no close button.
+      expect(article.textContent).not.toContain('Résumé de test');
+      expect(article.textContent).not.toContain('En français');
+      expect(article.querySelector('button')).toBeNull();
+      expect(article.querySelector('time')?.textContent).toBe('mars 2015');
+
+      await open('/en/press');
+      article = panel('test-excerpt')!;
+      expect(article.textContent).toContain('In short');
+      expect(article.textContent).toContain('Test summary of an excerpt');
+      expect(article.textContent).toContain('In French');
+      expect(article.querySelector('time')?.textContent).toBe('March 2015');
+    });
+
+    it('shows a film title in a summary in italics, as in the description', async () => {
+      CONTENT[url] = PRESS_WITH_FIXTURES.map((item) =>
+        item.slug === 'test-broadcast'
+          ? {
+              ...item,
+              article: {
+                ...(item as { article: object }).article,
+                summary: { fr: 'Reportage sur *Immunity*.', en: 'A report on *Immunity*.' },
+              },
+            }
+          : item,
+      );
+      await open('/fr/presse');
+      const summary = panel('test-broadcast')!.querySelector('.group p');
+      expect(summary?.textContent).toBe('Reportage sur Immunity.');
+      expect(summary?.querySelector('cite.t-film-title')?.textContent).toBe('Immunity');
+    });
+
+    it('shows a broadcast as its summary and a link with its duration', async () => {
+      await open('/fr/presse');
+      const article = panel('test-broadcast')!;
+      expect(article.querySelector('h4')).toBeNull();
+      expect(article.textContent).not.toContain('En bref');
+      expect(article.textContent).toContain('Résumé de test d’un reportage');
+      expect(article.querySelector('.links .text')?.textContent).toBe(
+        'Voir le reportage sur Télé Essai · 2:40 (nouvelle fenêtre)',
+      );
+
+      // A podcast in another language: its summary, still without a label.
+      const podcast = panel('test-podcast')!;
+      expect(podcast.textContent).not.toContain('En bref');
+      expect(podcast.textContent).not.toContain('En italien');
+      expect(podcast.querySelector('.links .text')?.textContent).toBe(
+        'Écouter le podcast de test · 12:05 (nouvelle fenêtre)',
+      );
+    });
   });
 });

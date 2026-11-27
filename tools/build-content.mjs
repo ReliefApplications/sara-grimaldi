@@ -14,6 +14,13 @@
 //   a static site cannot list a folder. The file name becomes the "slug".
 // - Writes build.json: public address of the site (SITE_URL) and whether
 //   search engines must stay away (SITE_NOINDEX).
+// - Checks the articles of press items (design system, 8.17): a full text
+//   ("body") without "reproduction": "authorised" stops the build and is
+//   never published; images without a full text are left out.
+// - `--fixtures` (development only, `npm start -- --fixtures`): adds the test
+//   items of tools/fixtures/ to the collections, to see every kind of press
+//   article panel. A production build refuses it, and tools/check-dist.mjs
+//   stops a build in which any fixture text is found.
 import {
   copyFileSync,
   existsSync,
@@ -23,7 +30,7 @@ import {
   rmSync,
   writeFileSync,
 } from 'node:fs';
-import { basename, dirname, join } from 'node:path';
+import { basename, dirname, join, relative, sep } from 'node:path';
 // The rules are shared with the app: one list, read by both.
 import {
   FAMILIES,
@@ -32,6 +39,8 @@ import {
   LEGAL_PAGE_IDS,
   ORGANISATION_KINDS,
   PLACEHOLDER_PATTERN,
+  PRESS_LIMITS,
+  PRESS_MEDIA,
   PROSE_FIELDS,
   REQUIRED,
   WATCH_MODES,
@@ -40,6 +49,14 @@ import {
 const root = join(import.meta.dirname, '..');
 const contentDir = join(root, 'content');
 const outDir = join(root, '.generated', 'content');
+/** Test entries, never published: tools/fixtures/<collection>/<slug>.json */
+export const fixturesDir = join(root, 'tools', 'fixtures');
+
+/**
+ * A file named relative to /content, as messages print it: "content/press/x.json",
+ * or "tools/fixtures/press/x.json" for a test item (read as "../tools/fixtures/…").
+ */
+export const shownPath = (file) => relative(root, join(contentDir, file)).split(sep).join('/');
 
 // Most recent year first; within the same year, a lower "order" comes first.
 const byYearThenOrder = (a, b) =>
@@ -121,6 +138,143 @@ export function imageFiles(image) {
     : [image.src];
 }
 
+const DATE = /^(\d{4})-(0[1-9]|1[0-2])(?:-(0[1-9]|[12]\d|3[01]))?$/;
+const DURATION = /^\d{1,3}:[0-5]\d$/;
+/** A day that is in the calendar: not "2018-02-30". */
+const dateExists = ([, year, month, day]) =>
+  day === undefined ||
+  new Date(Date.UTC(Number(year), Number(month) - 1, Number(day))).getUTCDate() === Number(day);
+const isText = (value) => isLocalized(value) && !isEmpty(value.fr);
+const isParagraphs = (value) =>
+  Array.isArray(value) && value.length > 0 && value.every((p) => typeof p === 'string');
+
+/**
+ * Checks the "article" of a press item (design system, 8.17 and 13) and
+ * returns the item as it may be published. `problem` stops the build,
+ * `warning` only reports.
+ */
+export function checkPressArticle(item, file, { site, problem, warning }) {
+  const article = item.article;
+  if (article === undefined) return item;
+  const where = `${shownPath(file)}: "article`;
+  if (!isObject(article)) {
+    problem(`${where}" must be an object`);
+    return { ...item, article: undefined };
+  }
+  const published = { ...article };
+  if (!PRESS_MEDIA.includes(article.medium)) {
+    problem(`${where}.medium" must be one of ${PRESS_MEDIA.join(', ')}`);
+  }
+  for (const field of ['body', 'excerpt']) {
+    if (article[field] !== undefined && !isParagraphs(article[field])) {
+      problem(`${where}.${field}" must be a list of paragraphs: ["…", "…"]`);
+      delete published[field];
+    } else if (article[field] !== undefined && article[field].every(isBlank)) {
+      // Empty paragraphs are no text: the app would not show them either.
+      warning(`${where}.${field}" has only empty paragraphs; it is left out`);
+      delete published[field];
+    }
+  }
+  if (published.body && article.reproduction !== 'authorised') {
+    problem(
+      `${where}.body" is a full text but "reproduction" is not "authorised". A full text ` +
+        'needs the publisher’s written permission: add "reproduction": "authorised" once ' +
+        'it is given, or remove "body" (an "excerpt" and a "summary" need no permission)',
+    );
+    delete published.body;
+  }
+  const full = !!published.body;
+  const excerpt = !!published.excerpt;
+  const summary = isText(article.summary);
+  if (!full && !excerpt && !summary) {
+    warning(
+      `${where}" has no "body", "excerpt" or "summary": the row does not open (nothing to read)`,
+    );
+  }
+  if ((full || excerpt) && isEmpty(article.title)) {
+    problem(`${where}.title" is missing: a full text or an excerpt needs its title`);
+  }
+  // Texts written by Sara exist in both languages.
+  const texts = [
+    ['summary', article.summary],
+    ['linkLabel', article.linkLabel],
+    ...(article.links ?? []).map((link, index) => [`links[${index}].label`, link?.label]),
+  ];
+  for (const [path, value] of texts) {
+    if (value !== undefined && !(isText(value) && !isEmpty(value.en))) {
+      problem(`${where}.${path}" needs a French and an English text: { "fr": "…", "en": "…" }`);
+    }
+  }
+  for (const [index, link] of (article.links ?? []).entries()) {
+    if (!/^https?:\/\//.test(link?.url ?? '')) {
+      problem(`${where}.links[${index}].url" must be an address starting with https://`);
+    }
+  }
+  for (const lang of ['fr', 'en']) {
+    const text = article.summary?.[lang];
+    if (typeof text === 'string' && text.length > PRESS_LIMITS.summary) {
+      warning(
+        `${where}.summary.${lang}" has ${text.length} characters; ` +
+          `keep it under ${PRESS_LIMITS.summary} (one to three sentences)`,
+      );
+    }
+  }
+  if (excerpt) {
+    const length = published.excerpt.join('').length;
+    if (length > PRESS_LIMITS.excerpt) {
+      warning(`${where}.excerpt" has ${length} characters; keep it under ${PRESS_LIMITS.excerpt}`);
+    }
+    if (published.excerpt.length > PRESS_LIMITS.excerptParagraphs) {
+      warning(`${where}.excerpt" has ${published.excerpt.length} paragraphs; use 1 or 2`);
+    }
+  }
+  if (article.images !== undefined && !full) {
+    warning(`${where}.images" are shown only with a full text ("body"); they are left out`);
+    delete published.images;
+  }
+  for (const [index, image] of (full ? (article.images ?? []) : []).entries()) {
+    const after = image?.afterParagraph;
+    if (
+      after !== undefined &&
+      !(Number.isInteger(after) && after >= 1 && after <= published.body.length)
+    ) {
+      warning(
+        `${where}.images[${index}].afterParagraph" is ${after}, but the text has ` +
+          `${published.body.length} paragraph(s); the image is placed after the last one`,
+      );
+    }
+  }
+  const date = article.date === undefined ? undefined : DATE.exec(article.date);
+  if (article.date !== undefined && !(date && dateExists(date))) {
+    problem(`${where}.date" "${article.date}" must be written "2015-03-12" or "2015-03"`);
+  } else if (date && Number(date[1]) !== item.year) {
+    warning(`${where}.date" ${article.date} is not in the item's "year" ${item.year}`);
+  }
+  if (article.duration !== undefined && !DURATION.test(article.duration)) {
+    warning(`${where}.duration" "${article.duration}" should be written minutes:seconds, "2:40"`);
+  }
+  const opens = full || excerpt || summary;
+  if (opens && !item.url && !item.scan && !(article.links ?? []).length) {
+    warning(
+      `${shownPath(file)}: the article opens but there is no "url", "scan" or "links" ` +
+        'leading to the original',
+    );
+  }
+  if (opens && !site?.inLanguages?.[item.articleLang]) {
+    problem(
+      `${shownPath(file)}: "articleLang" "${item.articleLang}" has no entry in "inLanguages" ` +
+        'of content/site.json (the label shown above a text in another language)',
+    );
+  }
+  // Original French texts get the same non-breaking spaces as every French text.
+  if (item.articleLang === 'fr') {
+    for (const field of ['title', 'excerpt', 'body']) {
+      if (published[field] !== undefined) published[field] = typeset(published[field], true);
+    }
+  }
+  return { ...item, article: published };
+}
+
 /** Every image reference (an object with a "src") inside a value. */
 export function imagesIn(value) {
   if (Array.isArray(value)) return value.flatMap(imagesIn);
@@ -135,15 +289,21 @@ export function imagesIn(value) {
  * Checks the content and writes .generated/content.
  * Returns the list of problems found (empty when everything is fine).
  */
-export function buildContent({ production = false } = {}) {
+export function buildContent({ production = false, fixtures = false } = {}) {
   const problems = [];
   const problem = (message) => problems.push(message);
+  const warning = (message) => console.warn(`content: WARNING, ${message}`);
 
+  if (production && fixtures) {
+    problem('test items (--fixtures) are for development only, never for a production build');
+  }
+
+  // `file` is relative to /content; fixtures are read as "../tools/fixtures/…".
   const read = (file) => {
     try {
       return JSON.parse(readFileSync(join(contentDir, file), 'utf8'));
     } catch (error) {
-      problem(`content/${file} cannot be read as JSON: ${error.message}`);
+      problem(`${shownPath(file)} cannot be read as JSON: ${error.message}`);
       return undefined;
     }
   };
@@ -152,7 +312,7 @@ export function buildContent({ production = false } = {}) {
     for (const path of required) {
       for (const found of valuesAt(value, path.split('.'))) {
         if (isEmpty(found) || (isLocalized(found) && isEmpty(found.fr))) {
-          problem(`content/${file}: "${path}" is missing or empty`);
+          problem(`${shownPath(file)}: "${path}" is missing or empty`);
         }
       }
     }
@@ -163,10 +323,10 @@ export function buildContent({ production = false } = {}) {
   const checkAsterisks = (text, file, path, prose) => {
     if (typeof text !== 'string' || !text.includes('*')) return;
     if (!prose.includes(path.replace(/\[\d+\]/g, '[]'))) {
-      problem(`content/${file}: "${path}" contains an asterisk, which would be shown as is`);
+      problem(`${shownPath(file)}: "${path}" contains an asterisk, which would be shown as is`);
     } else if (text.replace(/\*[^*]+\*/g, '').includes('*')) {
       problem(
-        `content/${file}: "${path}" has an asterisk without its pair: "${text.slice(0, 50)}"`,
+        `${shownPath(file)}: "${path}" has an asterisk without its pair: "${text.slice(0, 50)}"`,
       );
     }
   };
@@ -176,7 +336,7 @@ export function buildContent({ production = false } = {}) {
     if (Array.isArray(value)) {
       value.forEach((item, index) => checkTexts(item, file, `${path}[${index}]`, prose));
     } else if (isLocalized(value)) {
-      if (isEmpty(value.fr)) problem(`content/${file}: "${path}" has no French text`);
+      if (isEmpty(value.fr)) problem(`${shownPath(file)}: "${path}" has no French text`);
       for (const text of Object.values(value).flat()) checkAsterisks(text, file, path, prose);
     } else if (isObject(value)) {
       if (typeof value.src === 'string') checkImage(value, file, path);
@@ -193,21 +353,21 @@ export function buildContent({ production = false } = {}) {
     // A "portrait" crop shares the description of the image it belongs to.
     const isCrop = path.endsWith('.portrait');
     if (!isCrop && !(image.alt?.fr && image.alt?.en)) {
-      problem(`content/${file}: image "${path}" needs an "alt" text in French and English`);
+      problem(`${shownPath(file)}: image "${path}" needs an "alt" text in French and English`);
     }
     // A still (it has a width) is exported in several widths; see README.
     const files = imageFiles(image);
     if (image.fit !== undefined && !IMAGE_FITS.includes(image.fit)) {
       problem(
-        `content/${file}: image "${path}" has "fit" "${image.fit}"; use ${IMAGE_FITS.join(' or ')}`,
+        `${shownPath(file)}: image "${path}" has "fit" "${image.fit}"; use ${IMAGE_FITS.join(' or ')}`,
       );
     }
     if (typeof image.width === 'number' && typeof image.height !== 'number') {
-      problem(`content/${file}: image "${path}" needs "width" and "height"`);
+      problem(`${shownPath(file)}: image "${path}" needs "width" and "height"`);
     }
     for (const name of files) {
       if (!existsSync(join(contentDir, name))) {
-        problem(`content/${file}: image file content/${name} does not exist`);
+        problem(`${shownPath(file)}: image file content/${name} does not exist`);
       }
     }
   };
@@ -237,13 +397,27 @@ export function buildContent({ production = false } = {}) {
   }
 
   const collections = {};
+  /** "press/<slug>" → the file it was read from, under /content or tools/fixtures. */
+  const sources = new Map();
+  const jsonFiles = (dir) =>
+    existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.json')) : [];
   for (const { name, sort, keep = () => true } of COLLECTIONS) {
     const entries = [];
-    for (const file of readdirSync(join(contentDir, name)).filter((f) => f.endsWith('.json'))) {
-      const entry = read(`${name}/${file}`);
+    const files = [
+      ...jsonFiles(join(contentDir, name)).map((file) => `${name}/${file}`),
+      ...(fixtures
+        ? jsonFiles(join(fixturesDir, name)).map((file) => `../tools/fixtures/${name}/${file}`)
+        : []),
+    ];
+    for (const file of files) {
+      const entry = read(file);
       if (entry) {
-        check(entry, `${name}/${file}`, REQUIRED[name], PROSE_FIELDS[name]);
-        entries.push({ slug: basename(file, '.json'), ...entry });
+        check(entry, file, REQUIRED[name], PROSE_FIELDS[name]);
+        const slugged = { slug: basename(file, '.json'), ...entry };
+        sources.set(`${name}/${slugged.slug}`, file);
+        entries.push(
+          name === 'press' ? checkPressArticle(slugged, file, { site, problem, warning }) : slugged,
+        );
       }
     }
     collections[name] = entries.filter(keep).sort(sort);
@@ -256,17 +430,17 @@ export function buildContent({ production = false } = {}) {
   for (const film of collections.films) {
     const file = `films/${film.slug}.json`;
     if (!FAMILIES.includes(film.family)) {
-      problem(`content/${file}: "family" must be one of ${FAMILIES.join(', ')}`);
+      problem(`${shownPath(file)}: "family" must be one of ${FAMILIES.join(', ')}`);
     }
     if (!WATCH_MODES.includes(film.watch?.mode)) {
-      problem(`content/${file}: "watch.mode" must be one of ${WATCH_MODES.join(', ')}`);
+      problem(`${shownPath(file)}: "watch.mode" must be one of ${WATCH_MODES.join(', ')}`);
     }
     // The film page shows a way to watch only through "externalUrl"; any mode
     // but "none" without it would promise a film the visitor cannot reach.
     const { mode, externalUrl, externalLabel } = film.watch ?? {};
     if (mode && mode !== 'none' && !(externalUrl && externalLabel?.fr)) {
       problem(
-        `content/${file}: "watch.mode" is "${mode}" but there is no "externalUrl" and ` +
+        `${shownPath(file)}: "watch.mode" is "${mode}" but there is no "externalUrl" and ` +
           '"externalLabel" to watch it; add them, or set "mode" to "none" (available on request)',
       );
     }
@@ -285,16 +459,15 @@ export function buildContent({ production = false } = {}) {
     }
   }
   for (const item of collections.press) {
+    const file = sources.get(`press/${item.slug}`);
     if (!site?.articleLanguages?.[item.articleLang]) {
       problem(
-        `content/press/${item.slug}.json: "articleLang" "${item.articleLang}" has no entry in ` +
+        `${shownPath(file)}: "articleLang" "${item.articleLang}" has no entry in ` +
           '"articleLanguages" of content/site.json',
       );
     }
     if (item.relatedFilm && !existsSync(join(contentDir, 'films', `${item.relatedFilm}.json`))) {
-      problem(
-        `content/press/${item.slug}.json: "relatedFilm" "${item.relatedFilm}" does not exist`,
-      );
+      problem(`${shownPath(file)}: "relatedFilm" "${item.relatedFilm}" does not exist`);
     }
   }
 
@@ -308,7 +481,7 @@ export function buildContent({ production = false } = {}) {
       LEGAL_PAGE_IDS.includes(id) && !page.updated ? [page, site?.ui?.dateMissing] : page,
     ]),
     ...Object.entries(collections).flatMap(([name, entries]) =>
-      entries.map((entry) => [`${name}/${entry.slug}.json`, entry]),
+      entries.map((entry) => [sources.get(`${name}/${entry.slug}`), entry]),
     ),
   ];
   const pendingByFile = shownFiles
@@ -323,7 +496,7 @@ export function buildContent({ production = false } = {}) {
     console.warn(
       `content: WARNING, ${pending} placeholder(s) "[à compléter …]" / "[to be completed …]" ` +
         `are still shown on the site, in ${pendingByFile
-          .map(([file, count]) => `content/${file} (${count})`)
+          .map(([file, count]) => `${shownPath(file)} (${count})`)
           .join(', ')}. Complete them before launch.`,
     );
   }
@@ -358,9 +531,12 @@ export function buildContent({ production = false } = {}) {
   return problems;
 }
 
-// Run directly: `node tools/build-content.mjs [--production]`.
+// Run directly: `node tools/build-content.mjs [--production] [--fixtures]`.
 if (process.argv[1] === import.meta.filename) {
-  const problems = buildContent({ production: process.argv.includes('--production') });
+  const problems = buildContent({
+    production: process.argv.includes('--production'),
+    fixtures: process.argv.includes('--fixtures'),
+  });
   problems.forEach((message) => console.error(`content problem: ${message}`));
   if (problems.length) process.exit(1);
 }

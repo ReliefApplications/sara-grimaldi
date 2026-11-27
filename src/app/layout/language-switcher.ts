@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Lang } from '../core/content.models';
 import { ContentService } from '../core/content.service';
@@ -24,6 +24,7 @@ import { pageLink } from '../core/site-routes';
                 <a
                   class="item"
                   [routerLink]="link(language.code)"
+                  [fragment]="fragment()"
                   [attr.lang]="language.code"
                   [attr.hreflang]="language.code"
                   ><span class="code">{{ language.short }}</span
@@ -85,8 +86,20 @@ import { pageLink } from '../core/site-routes';
   `,
 })
 export class LanguageSwitcher {
-  protected readonly site = inject(ContentService).site;
+  private readonly content = inject(ContentService);
+  protected readonly site = this.content.site;
   protected readonly route = inject(CurrentRouteService);
+
+  /**
+   * On the Press page the open article (its "#slug") is kept: slugs are the
+   * same in both languages (design system, 8.17). Any other fragment is not.
+   * (The list is the one the Press page has loaded; no other page loads it.)
+   */
+  protected readonly fragment = computed(() => {
+    const fragment = this.route.page() === 'press' ? this.route.fragment() : undefined;
+    const press = fragment ? this.content.press()() : undefined;
+    return press?.some((item) => item.slug === fragment) ? fragment : undefined;
+  });
 
   protected link(lang: Lang): string[] {
     return pageLink(lang, this.route.page() ?? 'home', this.route.slug());

@@ -1,5 +1,5 @@
 {
-  "_note": "Draft copy: French is a draft translation, all wording to be validated by Sara.",
+  "_note": "Draft copy: French is a draft translation, all wording to be validated by Sara. \"panel\": wording of the article that opens under a press row (design system 8.17), draft to be validated by Sara.",
   "seo": {
     "title": {
       "fr": "Presse – Sara Grimaldi",
@@ -17,5 +17,51 @@
   "intro": {
     "fr": "Articles, reportages et podcasts, du plus récent au plus ancien.",
     "en": "Articles, broadcasts and podcasts, most recent first."
+  },
+  "panel": {
+    "read": {
+      "fr": "Lire l’article dans {publication}",
+      "en": "Read the article in {publication}"
+    },
+    "watch": {
+      "fr": "Voir le reportage sur {publication}",
+      "en": "Watch the report on {publication}"
+    },
+    "listenRadio": {
+      "fr": "Écouter l’émission sur {publication}",
+      "en": "Listen to the programme on {publication}"
+    },
+    "listenPodcast": {
+      "fr": "Écouter le podcast sur {publication}",
+      "en": "Listen to the podcast on {publication}"
+    },
+    "scan": {
+      "fr": "Voir la coupure de presse",
+      "en": "See the press clipping"
+    },
+    "film": {
+      "fr": "Voir la fiche du film",
+      "en": "See the film page"
+    },
+    "close": {
+      "fr": "Fermer l’article",
+      "en": "Close the article"
+    },
+    "inShort": {
+      "fr": "En bref",
+      "en": "In short"
+    },
+    "by": {
+      "fr": "Par {author}",
+      "en": "By {author}"
+    },
+    "photo": {
+      "fr": "Photo : {credit}",
+      "en": "Photo: {credit}"
+    },
+    "reproduced": {
+      "fr": "Texte reproduit avec l’autorisation de l’éditeur ({publication}).",
+      "en": "Text reproduced by permission of the publisher ({publication})."
+    }
   }
 }

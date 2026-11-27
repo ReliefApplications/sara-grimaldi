@@ -11,6 +11,8 @@ import {
   LEGAL_PAGE_IDS,
   ORGANISATION_KINDS,
   NAV_PAGE_IDS,
+  PRESS_MEDIA,
+  PRESS_PANEL_KEYS,
   UI_KEYS,
   WATCH_MODES,
 } from './content-rules';
@@ -94,6 +96,8 @@ export interface SiteContent {
   languages: { code: Lang; short: string; name: string }[];
   /** How to say "article in <language>" for each language a press article can be in. */
   articleLanguages: Record<string, Text>;
+  /** Label above a text in another language in the press article panel, e.g. "En italien". */
+  inLanguages: Record<string, Text>;
   nav: Record<NavPageId, Text>;
   families: Record<Family, Text>;
   ui: Record<(typeof UI_KEYS)[number], Text>;
@@ -169,6 +173,11 @@ export interface PressPage {
   seo: Seo;
   heading: Text;
   intro: Text;
+  /**
+   * Wording of the article panel (design system, 8.17). `{publication}`,
+   * `{author}` and `{credit}` are replaced by the item's values.
+   */
+  panel: Record<(typeof PRESS_PANEL_KEYS)[number], Text>;
 }
 
 export interface AboutPage {
@@ -363,6 +372,53 @@ export interface PressItem {
   scan?: ImageFile;
   /** Slug of an entry in content/films. */
   relatedFilm?: string;
+  /** Something to read on the site; without it the row does not open (design system, 8.17). */
+  article?: PressArticle;
+}
+
+export type PressMedium = (typeof PRESS_MEDIA)[number];
+
+/**
+ * What a press row shows when it opens (design system, 8.17 and 13). The
+ * content decides what is shown: a full text (`body`), an excerpt, or only
+ * a summary. "Original" texts are written in the article's language
+ * (`articleLang`) and never translated.
+ */
+export interface PressArticle {
+  medium: PressMedium;
+  /** Original: the article's or programme's own title. */
+  title?: string;
+  /** "YYYY-MM-DD" or "YYYY-MM". */
+  date?: string;
+  /** Name only, without "Par". */
+  author?: string;
+  /** Sara's own words, 1 to 3 sentences. */
+  summary?: Text;
+  /** Original: a short quotation, 1 or 2 paragraphs, without outer quotation marks. */
+  excerpt?: string[];
+  /** Original: the full text, shown only with the publisher's permission. */
+  body?: string[];
+  /** Sara confirms the publisher's written permission to reproduce `body`. */
+  reproduction?: 'authorised';
+  /** With `body` only. */
+  images?: PressArticleImage[];
+  /** Broadcasts and podcasts, "m:ss"; added to the link to the original. */
+  duration?: string;
+  /** Replaces the default wording of the link to the original. */
+  linkLabel?: Text;
+  links?: { label: Text; url: string }[];
+}
+
+/** An image of a full text: never cropped, so no `fit` or `focus`. */
+export interface PressArticleImage extends Pick<
+  ImageRef,
+  'src' | 'width' | 'height' | 'alt' | 'widths'
+> {
+  caption?: Text;
+  /** The photographer or agency, not translated. */
+  credit?: string;
+  /** Placed after this paragraph (1 is the first); after the last one without it. */
+  afterParagraph?: number;
 }
 
 /**
