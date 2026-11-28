@@ -13,10 +13,13 @@
 //   canonical and language links, contains the text "undefined", or (when
 //   SITE_NOINDEX is on) is indexable;
 // - the site address is http:// (allowed for localhost only): GitHub Pages
-//   reports http:// for a custom domain until "Enforce HTTPS" is ticked.
+//   reports http:// for a custom domain until "Enforce HTTPS" is ticked;
+// - a redirect page of tools/redirects.json is missing, carries a robots
+//   tag, or does not lead to a page of the site at the right address.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fixturesDir, imageFiles, imagesIn } from './build-content.mjs';
+import { folderOf, readRedirects } from './redirects.mjs';
 
 const root = join(import.meta.dirname, '..');
 const dist = join(root, 'dist', 'sara-grimaldi');
@@ -171,9 +174,14 @@ for (const file of expected) {
 }
 
 // 4. Every prerendered page is complete. (index.html at the root only
-// redirects and 404.html is the empty application shell.)
+// redirects, 404.html is the empty application shell and the old addresses
+// of tools/redirects.json are redirect pages, checked in 5.)
+const redirectPages = new Map(
+  readRedirects().map((entry) => [join(browser, folderOf(entry.from), 'index.html'), entry]),
+);
 const pages = walk(browser).filter(
-  (file) => file.endsWith('index.html') && file !== join(browser, 'index.html'),
+  (file) =>
+    file.endsWith('index.html') && file !== join(browser, 'index.html') && !redirectPages.has(file),
 );
 const noindex = process.env.SITE_NOINDEX === 'true';
 const titles = new Map();
@@ -226,6 +234,43 @@ if (pages.length === 0) {
   problems.push('no prerendered page found');
 }
 
+// 5. Every old address leads to a prerendered page, at the right address
+// (base href + the canonical's path + the press item), and is not marked
+// noindex (next to a canonical, that could carry over to the new page).
+const base = readFileSync(join(browser, '404.html'), 'utf8').match(/<base href="([^"]*)"/)?.[1];
+const { siteUrl } = JSON.parse(readFileSync(join(published, 'build.json'), 'utf8'));
+for (const [path, { to }] of redirectPages) {
+  const name = posix(relative(browser, path));
+  if (!existsSync(path)) {
+    problems.push(`${name} (an old address of tools/redirects.json) was not written`);
+    continue;
+  }
+  const html = readFileSync(path, 'utf8');
+  const canonical = html.match(/<link rel="canonical" href="(https?:\/\/[^"]+\/)"/)?.[1];
+  const target =
+    canonical &&
+    pages.find((page) =>
+      readFileSync(page, 'utf8').includes(`<link rel="canonical" href="${canonical}"`),
+    );
+  if (!target) problems.push(`${name} is an old address but does not lead to a page of the site`);
+  if (/<meta name="robots"/.test(html)) {
+    problems.push(`${name} is an old address but has a robots (noindex) tag`);
+  }
+  const hash = to.split('#')[1];
+  const expected =
+    base !== undefined && canonical?.startsWith(siteUrl)
+      ? `${base}${canonical.slice(siteUrl.length)}${hash ? `#${hash}` : ''}`
+      : undefined;
+  const refresh = html.match(/<meta http-equiv="refresh" content="0; url=([^"]+)"/)?.[1];
+  const link = html.match(/<a href="([^"]+)"/)?.[1];
+  if (!expected || refresh !== expected || link !== expected) {
+    problems.push(
+      `${name} is an old address but its redirect (${refresh}) or link (${link}) is not ` +
+        `${expected ?? 'base href + the canonical address'}`,
+    );
+  }
+}
+
 if (problems.length) {
   problems.forEach((message) => console.error(`check-dist: ${message}`));
   console.error(`check-dist: FAILED with ${problems.length} problem(s); do not publish this build`);
@@ -233,6 +278,7 @@ if (problems.length) {
 }
 console.log(
   `check-dist: ok (${files.length} files checked against ${secrets.size} private values, ` +
-    `${found.length} content files as expected, ${pages.length} pages complete` +
+    `${found.length} content files as expected, ${pages.length} pages complete, ` +
+    `${redirectPages.size} old addresses redirected` +
     `${noindex ? ', all noindex' : ''})`,
 );

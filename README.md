@@ -235,12 +235,38 @@ deployment → Source: GitHub Actions**.
   about to be published and stops the deployment if it finds anything from
   an unpublished film or a hidden block, a `_note`, a text of the test press
   items (`tools/fixtures/`), a file that should not
-  be there, a page without title, description or language links, or a site
-  address in `http://` instead of `https://`.
+  be there, a page without title, description or language links, a site
+  address in `http://` instead of `https://`, or an old address (below) that
+  does not lead to a page of the site.
 - **Unknown addresses.** GitHub Pages serves `404.html` for anything that is
   not a real file. The build publishes the application shell under that name
   (`tools/spa-fallback.mjs`), so the site shows its own "page not found" in
   the right language.
+- **Old addresses.** Links to Sara's previous websites (for example
+  `saragrimaldi.com/work` or `saragrimaldi.com/immunity`) still arrive from
+  search engines, emails and bookmarks. GitHub Pages cannot redirect, so the
+  build writes a tiny page at each old address that sends the visitor straight
+  on to the matching new page (`tools/redirects.mjs`). Search engines are told
+  the new page replaces it.
+
+  The list is in **`tools/redirects.json`**, one line per old address:
+
+  ```json
+  { "from": "/work", "to": "/fr/films/", "seen": "where the old address was found" }
+  ```
+
+  To add one, copy a line and change it: `from` is the old address after the
+  domain, `to` a page of this site with its language (`/fr/presse/` or
+  `/en/press/`). A press item can be opened directly with its file name
+  without `.json` (for example `content/press/2015-le-monde.json` →
+  `/fr/presse/#2015-le-monde`). Every line of the list ends with a comma
+  except the last. Old addresses lead to the French pages (French is the
+  site's main language; visitors can switch to English from there). The
+  build stops with a clear message if the file is not valid, if `to` is not
+  a page of the site or if `from` would take the place of a real page. An
+  old address that belongs to an unpublished film (such as
+  `/la-chose-qui-manque`) cannot be listed: the safety check would see the
+  film's name in the published files.
 
 To reproduce the deployed build locally (`SITE_URL` is required for any
 production build: it is the address written into canonical and sharing
