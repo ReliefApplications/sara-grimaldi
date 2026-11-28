@@ -117,3 +117,19 @@ test('the highlighted part of the crew line must be found in the line', () => {
     [],
   );
 });
+
+test('a word of more than 12 letters in an offer title makes the build warn', () => {
+  const offers = [
+    { title: { fr: 'Documentaire', en: 'Documentary' } },
+    { title: { fr: 'Marque et récit', en: 'Brand and narrative' } },
+  ];
+  assert.deepEqual(checkPage({ contactLine: line, offers }).warnings, []);
+  const long = [{ title: { fr: 'Cinématographie', en: 'Film' } }];
+  const { problems, warnings } = checkPage({ contactLine: line, offers: long });
+  assert.deepEqual(problems, []);
+  assert.equal(warnings.length, 1);
+  assert.match(
+    warnings[0],
+    /"offers\[0\]\.title\.fr" has the word "Cinématographie" of 15 letters/,
+  );
+});

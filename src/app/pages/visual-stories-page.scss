@@ -58,22 +58,17 @@
   margin-bottom: var(--space-6);
 }
 
-// 1b. Intro: Sara's words in lead, set apart by whitespace alone.
+// 1b. Intro: Sara's words in lead, set apart by whitespace alone. All three
+// parts run the full container width (2.8: about three lines on desktop).
 .intro {
-  padding-block: var(--space-9);
+  padding-block: var(--space-7);
 
   @include md {
-    padding-block: var(--space-10);
+    padding-block: var(--space-8);
   }
 
   @include lg {
-    padding-block: var(--space-11);
-  }
-}
-
-.intro-text {
-  @include lg {
-    grid-column: 1 / 9;
+    padding-block: var(--space-9);
   }
 }
 
@@ -85,19 +80,15 @@
 .intro-paragraph {
   margin-top: var(--space-4);
   text-wrap: pretty;
-
-  @include lg {
-    margin-top: var(--space-5);
-  }
 }
 
 .intro-closing {
-  margin-top: var(--space-6);
+  margin-top: var(--space-5);
   color: var(--text-muted);
   text-wrap: balance;
 
   @include lg {
-    margin-top: var(--space-7);
+    margin-top: var(--space-6);
   }
 }
 
@@ -114,9 +105,20 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
+  // Each offer is a container, so its title can be capped by the column (2.8).
+  li {
+    container-type: inline-size;
+  }
+
   li > * + * {
     margin-top: var(--space-3);
   }
+}
+
+// The column holds 11.5em of title: "DOCUMENTAIRE" (10.7em) never breaks.
+// Floor 19 px, ceiling the title token (10.8 item 2).
+.offer-title {
+  font-size: clamp(1.1875rem, calc(100cqi / 11.5), var(--size-title));
 }
 
 .offer-image {

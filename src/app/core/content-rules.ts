@@ -101,6 +101,13 @@ export const PRESS_PANEL_KEYS = [
   'reproduced',
 ] as const;
 
+/**
+ * Longest word of a Visual Stories offer title, in letters (design system
+ * 10.8 item 2): the column holds about 12 wide capitals; a longer word makes
+ * the build warn before it breaks on the page.
+ */
+export const OFFER_TITLE_MAX_LETTERS = 12;
+
 /** Limits of the Visual Stories intro (design system 13); longer texts make the build warn. */
 export const INTRO_LIMITS = { question: 80, text: 450, closing: 80 };
 

@@ -1,6 +1,6 @@
 # Design system: Sara Grimaldi website
 
-Version 2.7, 2026-11-28. Owner: designer. Replaces every 1.x version: the
+Version 2.8, 2026-11-28. Owner: designer. Replaces every 1.x version: the
 look is new, the structure (routes, content, legal, accessibility) is kept.
 This file is the single source of truth for the build. If something is not
 specified here, ask the designer rather than guessing.
@@ -131,7 +131,9 @@ Rules:
   French capitals keep their accents.
 - Wide uppercase words are long. Every `giant`, `display` and `title` block
   has `overflow-wrap: anywhere` and `hyphens: none`; nothing may cause
-  horizontal scroll at 320 px.
+  horizontal scroll at 320 px. That is a last resort, not a layout: where
+  a `title` sits in narrow columns, its size is capped by the column so
+  the longest word fits (Visual Stories offers, 10.8 item 2, 2.8).
 - Headings: `text-wrap: balance`. Body measure: max `66ch`.
 - Emphasis in body text: weight 700. No italic sans.
 - **Marked phrase in running text (2.7).** Where content marks a phrase of
@@ -253,6 +255,13 @@ so the band is computed in the em of the line itself.
   is line step − band = 1.4 − 1.046 = 0.354em in `lead`. The band never
   touches letters of the next or previous line (clearance about 0.33em).
   The band may end at the end of a line; trailing spaces are not painted.
+  **Confirmed intent (2.8):** with `clone`, the −0.12em start margin
+  repeats on every line fragment (as measured in Chrome). That is the
+  intended look: on every line the band starts 0.12em (2.4 px at 360,
+  3.1 px at 1280) left of the text edge, inside the side margin, and the
+  letters of all lines stay aligned with the container edge. A browser
+  that does not repeat the margin shows the wrapped lines indented by
+  0.12em; accepted, no fix needed.
 - **At `lead`** (the only use today):
 
   | Viewport | Font size | Line step | Band height | Band over caps / under baseline | Gap between wrapped bands |
@@ -1369,7 +1378,7 @@ the sections, and the page's contact section (6); then the footer
      on screens held upright (`(orientation: portrait)`), as built. The
      intro (1b) changes nothing in the hero: same height, crops, scrim,
      `h1`, positioning line and button.
-1b. **Intro (2.7).** Sara's words, directly under the hero and before
+1b. **Intro (2.7, measure and spacing revised in 2.8).** Sara's words, directly under the hero and before
    "Ce que nous faisons". Three parts: a lead question, one paragraph
    (about 55 words), a closing line. No heading, no section label, no
    rule, no dot: whitespace alone sets it apart.
@@ -1403,24 +1412,48 @@ the sections, and the page's contact section (6); then the footer
    - **Alignment.** Left-aligned (ragged right), on the container's left
      edge, like the `h1` above and the section labels below. Never
      centred or justified.
-   - **Measure and spacing:**
+   - **Measure and spacing (revised 2.8, after Sara saw it live:** "trop
+     d’air à droite et en haut et en bas", and she would like the
+     paragraph on about three lines). Her latest word replaces the 60–70
+     character measure of her first brief. All three parts run the **full
+     container width** at every breakpoint (no column limit, no `max-width`
+     on the text), type unchanged (`lead`):
 
-     | | 360 (base) | 768 (md) | 1280 (lg) |
-     |---|---|---|---|
-     | Columns | 1–4 (320 px) | 1–8 (704 px) | 1–8 (792 px; 898 px at the 1360 px container) |
-     | Expected characters per line | about 30 | about 62 | about 61 (69 at 1440+) |
-     | Padding above (from the hero's bottom edge) | 96 px (`--space-9`) | 128 px (`--space-10`) | 160 px (`--space-11`) |
-     | Question to paragraph | 16 px | 16 px | 24 px |
-     | Paragraph to closing line | 32 px | 32 px | 48 px |
-     | Padding below (to the top of the "Ce que nous faisons" label) | 96 px | 128 px | 160 px |
+     | | 360 (base) | 768 (md) | 1280 (lg) | 1440 and wider |
+     |---|---|---|---|---|
+     | Width | 320 px | 704 px | 1200 px | 1360 px (container max) |
+     | `lead` size | 20 px | 22.66 px | 26 px | 26 px |
+     | Characters per line (paragraph, at 0.43em per character, as measured by the reviewer) | about 37 | about 72 | about 107 | about 121 |
+     | Paragraph lines, FR (334 characters) / EN (315) | 10 / 9 | 5 / 5 | 4 / 3 (3 full lines and a short one in FR) | 3 / 3 |
+     | Question lines (weight 700), FR / EN | 2 / 2 | 1 / 1 | 1 / 1 | 1 / 1 |
+     | Closing line lines, FR / EN | 2 / 1 | 1 / 1 | 1 / 1 | 1 / 1 |
+     | Padding above (from the hero's bottom edge) | 48 px (`--space-7`) | 64 px (`--space-8`) | 96 px (`--space-9`) | 96 px |
+     | Question to paragraph | 16 px | 16 px | 16 px | 16 px |
+     | Paragraph to closing line | 24 px | 24 px | 32 px | 32 px |
+     | Padding below (to the top of the "Ce que nous faisons" label) | 48 px | 64 px | 96 px | 96 px |
 
-     The padding is one step more than `--section-pad` at every
-     breakpoint, for the "sober, high-end" air Sara asks for. The offers
+     The padding is now one step **less** than `--section-pad` at every
+     breakpoint (was one step more: 96 / 128 / 160): the intro reads as
+     the continuation of the hero, not as a section of its own. The offers
      section that follows the intro gets `margin-top: 0` (the intro's
      bottom padding is the gap); without the intro it keeps
-     `--section-pad`. The character counts assume an average advance of
-     about 0.5em in French text; the developer counts the longest line
-     at 1280 in FR and tells the designer if it is outside 58 to 72.
+     `--section-pad`. Line counts are estimates; the developer measures
+     them at 360, 768, 1280 and 1440 in both languages.
+   - **Designer's note on the measure.** About 107 characters per line at
+     1280 and 121 at 1440 is beyond the comfortable range for running
+     text (up to about 90 to 100 at this size); it is accepted because
+     the block is a single short paragraph, the line height stays 1.4 and
+     Sara asked for it. I would not stop short of full width: any column
+     limit puts the FR paragraph back on 4 to 5 lines at 1280, which is
+     what she objected to. Exactly 3 lines in FR at 1280 would need about
+     23.5 px type, which is not in the scale; not done. If the paragraph
+     grows beyond about 340 characters it will take 4 lines at 1280;
+     tell the designer rather than shrinking the type.
+   - **Sara's phone question** ("trois lignes … pose des problèmes sur
+     téléphone ?"): no problem. On a phone the same text simply wraps onto
+     more lines (about 10 at 360 px, 37 characters each, a comfortable
+     measure there); nothing is cut, scaled or hidden, and the wide lines
+     exist only on large screens.
    - **French typography in content:** U+00A0 before `?`; `’`.
    - **Content:** `intro` in visual-stories.json (13). Absent, or
      `"show": false`: the block is not rendered and the offers keep their
@@ -1434,6 +1467,38 @@ the sections, and the page's contact section (6); then the footer
    12 px; one line in `body`. Base: one column, 48 px apart. md and lg:
    three equal columns, gutter between, aligned at the top. Captions in
    content are not shown here (the alt text carries the description).
+   - **Offer titles never break inside a word (2.8).** In three columns
+     from 768 px, "DOCUMENTAIRE" (10.7em in `title`, measured) is wider
+     than its column up to about 1020 px and broke as "DOCUMENTA / IRE".
+     Rule: the offer title keeps the `title` style but its size is capped
+     by the width of its own column, which must hold **11.5em** (the
+     longest word, 10.7em, plus about 7% margin). On each offer `<li>`:
+     `container-type: inline-size`; on its `h3`:
+     `font-size: clamp(1.1875rem, calc(100cqi / 11.5), var(--size-title))`.
+     One rule at every breakpoint, no media query; the layout (1 column,
+     then 3) is unchanged. Floor 19 px (the `title` size at 360), ceiling
+     the `title` token. Values (column = offer width; FR word
+     "DOCUMENTAIRE" 10.7em, EN "DOCUMENTARY" 10.3em):
+
+     | Viewport | Column | `title` token | Offer title | FR word / column |
+     |---|---|---|---|---|
+     | 360 | 320 px | 19 px | 19 px | 203 / 320 px |
+     | 768 | 218.7 px | 24.77 px | 19.02 px | 203.5 / 218.7 px |
+     | 1024 | 304 px | 28.39 px | 26.43 px | 282.8 / 304 px |
+     | 1155 and wider | | | = `title` token (cap no longer binds) | |
+     | 1280 | 384 px | 32 px | 32 px | 342.4 / 384 px |
+     | 1600 | 437.3 px | 32 px | 32 px | 342.4 / 437.3 px |
+
+     The other titles are shorter ("IMPACT"; "MARQUE ET RÉCIT" and
+     "BRAND AND NARRATIVE" break between words, longest word "NARRATIVE",
+     9 letters). Between 768 and about 1155 px the offer titles are
+     smaller than the other `title` texts of the page; accepted, they sit
+     in narrow columns under their own images.
+   - **Content-proof.** The cap protects any word up to 11.5em (about 12
+     to 13 wide capitals). `overflow-wrap: anywhere` stays only as the
+     last resort against horizontal scroll (3.2). The content check
+     warns when a word of an offer title has more than 12 letters
+     (DOCUMENTAIRE has 12), so a longer word is seen before it breaks.
 3. **Projets choisis / Selected work.** `--section-pad` above. Section
    label (`h2`), 32 px. One `<article>` per published project
    (`"published": false` is not rendered), strongest first, all identical:
@@ -1789,6 +1854,12 @@ panel animation is CSS (8.17).
 
 ## Change log
 
+- 2.8 (2026-11-28), Sara's feedback on the live intro and the QA review:
+  intro runs the full container width with less padding (48 / 64 / 96 px
+  above and below), answer to her phone question (10.8 item 1b); offer
+  titles capped by their column so no word breaks, with a content check
+  (10.8 item 2, 3.2); marker band hang on every wrapped line confirmed
+  (6.4).
 - 2.7 (2026-11-28), Sara's brief for the Visual Stories page: new intro
   block under the hero, no heading, three parts in `lead` (10.8 item 1b,
   13); the crew line is highlighted with the new marker band, in `lead`

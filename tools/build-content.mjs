@@ -38,6 +38,7 @@ import {
   IMAGE_WIDTHS,
   INTRO_LIMITS,
   LEGAL_PAGE_IDS,
+  OFFER_TITLE_MAX_LETTERS,
   ORGANISATION_KINDS,
   PLACEHOLDER_PATTERN,
   PRESS_LIMITS,
@@ -303,6 +304,19 @@ export function checkVisualStories(page, file, { problem, warning }) {
               `${where(`intro.${part}.${lang}`)} has ${value[lang].length} characters; keep it under ${limit}`,
             );
           }
+        }
+      }
+    }
+  }
+  // An offer title is capped by its column, which holds about 12 wide capitals.
+  for (const [index, offer] of (Array.isArray(page.offers) ? page.offers : []).entries()) {
+    for (const lang of ['fr', 'en']) {
+      for (const word of offer?.title?.[lang]?.match(/\p{L}+/gu) ?? []) {
+        if (word.length > OFFER_TITLE_MAX_LETTERS) {
+          warning(
+            `${where(`offers[${index}].title.${lang}`)} has the word "${word}" of ${word.length} ` +
+              `letters; over ${OFFER_TITLE_MAX_LETTERS} it may break inside the word on the page`,
+          );
         }
       }
     }

@@ -120,6 +120,9 @@ Other content:
   Add `"show": false` to hide the whole block; remove `"closing"` to show
   no closing line. The build warns when the question or the closing line is
   over 80 characters, or the paragraph over 450.
+- **Visual Stories offers** (`"offers"`): the titles shrink to fit their
+  column, so a word of up to 12 letters never breaks (DOCUMENTAIRE has 12).
+  The build warns about a longer word in a title.
 - **Highlighted crew line** on Visual Stories: `"contactLineEmphasis"` is the
   part of `"contactLine"` shown on a coloured band. Copy it exactly from the
   line, in each language (in French, "100 % féminine" uses non-breaking
