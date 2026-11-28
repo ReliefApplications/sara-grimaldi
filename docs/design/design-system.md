@@ -1,6 +1,6 @@
 # Design system: Sara Grimaldi website
 
-Version 2.6, 2026-11-26. Owner: designer. Replaces every 1.x version: the
+Version 2.7, 2026-11-28. Owner: designer. Replaces every 1.x version: the
 look is new, the structure (routes, content, legal, accessibility) is kept.
 This file is the single source of truth for the build. If something is not
 specified here, ask the designer rather than guessing.
@@ -134,6 +134,11 @@ Rules:
   horizontal scroll at 320 px.
 - Headings: `text-wrap: balance`. Body measure: max `66ch`.
 - Emphasis in body text: weight 700. No italic sans.
+- **Marked phrase in running text (2.7).** Where content marks a phrase of
+  a `lead`, `body` or `small` line for highlighting (today only the Visual
+  Stories crew line, 10.8 item 6), it keeps the line's face, size and
+  weight (no 700, no italic) and gets the marker band (6.4). The band is
+  the emphasis; weight is not added on top.
 - **Accent word.** Where a phrase is marked for emphasis inside a `display`
   or `giant` text (the home statement), it is set in Fraunces italic 400,
   **not uppercase**, at 1.08 times the surrounding size, as a highlight (6.4).
@@ -206,6 +211,69 @@ current navigation item, hover on film titles. On accent surfaces the
 highlight inverts: `background: var(--color-ink); color:
 var(--color-accent)`.
 
+**Marker band (2.7).** The accent-word band (`.t-accent-word`), adapted to
+running text: a static highlight for a phrase marked in content (3.2), not
+a hover state. Class `t-marker` in `src/styles/_type.scss`, next to
+`t-accent-word`. Like the accent word it is a band measured from the font,
+not the whole line box; unlike it, the face, size and weight do not change,
+so the band is computed in the em of the line itself.
+
+- Metrics (Archivo, units per em 1000): ascent 878, descent 210, cap
+  height 686. The inline box (where an inline background is painted) runs
+  from 0.878em above the baseline to 0.210em below it.
+- The band covers the cap height plus the same margin above and below:
+  `$marker-pad: 0.18` (em). Band from 0.866em above the baseline
+  (0.18em over the caps) to 0.18em below it (over most of the
+  descenders).
+  - Height: cap + 2 × pad = **1.046em**.
+  - Top, below the top of the inline box: ascent − cap − pad = **0.012em**.
+- Exact CSS (values as SCSS variables derived from the metrics, as for
+  the accent word):
+
+  ```scss
+  .t-marker {
+    margin-inline-start: -0.12em;
+    padding-inline: 0.12em;
+    background: linear-gradient(var(--highlight-bg), var(--highlight-bg))
+      0 0.012em / 100% 1.046em no-repeat;
+    color: var(--highlight-text);
+    font-weight: inherit; // overrides the bold of <strong>
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  ```
+
+  `font`, `line-height` and `letter-spacing` are inherited: the line box
+  does not grow. The negative start margin hangs the band's left padding
+  into the side margin, so the first letter stays aligned with the text
+  above; there is no negative end margin, so the word space after the band
+  stays whole.
+- **Wrapping.** Each line fragment gets its own band, with 0.12em padding
+  at both ends (`clone`). Between the bands of two wrapped lines, the gap
+  is line step − band = 1.4 − 1.046 = 0.354em in `lead`. The band never
+  touches letters of the next or previous line (clearance about 0.33em).
+  The band may end at the end of a line; trailing spaces are not painted.
+- **At `lead`** (the only use today):
+
+  | Viewport | Font size | Line step | Band height | Band over caps / under baseline | Gap between wrapped bands |
+  |---|---|---|---|---|---|
+  | 360 | 20 px | 28 px | 20.9 px | 3.6 px | 7.1 px |
+  | 768 | 22.66 px | 31.7 px | 23.7 px | 4.1 px | 8.0 px |
+  | 1280 | 26 px | 36.4 px | 27.2 px | 4.7 px | 9.2 px |
+
+- Accents on capitals (É) reach about 0.02em above the band; they are ink
+  on ground there, which passes. Before Archivo loads (fallback fonts,
+  `font-display: swap`) the band may sit up to about 0.03em off; accepted.
+- **Contrast.** Text on the band is always `--highlight-text`: ink on
+  accent, 4.9:1 (AA for text of any size). Never muted on the band
+  (muted on accent is 2.3:1, fails).
+- **Surfaces.** Ground and ink: accent band, ink text (the surface
+  variables already say so). Not used on the accent surface (it would
+  invert to an ink band, which is not what Sara asked for).
+- **Forced colours** (`@media (forced-colors: active)`): `background:
+  none`; the `<strong>` remains for assistive technology.
+- Not a link: no hover or focus state, `cursor` unchanged.
+
 6.5 **Focus.** `outline: 3px solid; outline-offset: 3px` on
 `:focus-visible`, colour ink on ground and accent surfaces, ground on ink
 surfaces and over the hero. Never removed, except the route-change `h1`
@@ -246,7 +314,7 @@ image declares how it is shown (`fit`):
 | `fit` | For | How |
 |---|---|---|
 | `cover` | Clean frames; images whose printed title can be cropped away | Fills its tile, `object-fit: cover`, `object-position` from the image's `focus` value (default `50% 50%`) |
-| `poster` | Posters and any image with a title printed across it | The tile is an ink field. The whole image is shown uncropped, centred, `object-fit: contain`, at 84% of the tile height (max 84% width), like a poster in a lightbox |
+| `poster` | Posters and any image with a title printed across it | The tile is an ink field. The whole image is shown uncropped, centred, `object-fit: contain`, at 84% of the tile height (max 84% width), like a poster in a lightbox. Exception (2.7): Visual Stories project images below md, see 7.2b |
 
 A poster is never cropped into a fake still. A `cover` crop must not cut
 through printed lettering: either the lettering is entirely outside the crop
@@ -254,8 +322,37 @@ or the image is `poster`.
 
 7.2 **Tile ratios.** Home lead film 16:9 (4:3 at base). Home secondary films
 4:3. Films index 16:9. Film page lead 16:9. Gallery 16:9. Portrait of Sara
-4:5. Visual Stories: hero fills its box (10.8), offers 4:5, projects 16:9.
-Open Graph 1200 × 630.
+4:5. Visual Stories: hero fills its box (10.8), offers 4:5, projects 16:9
+(`poster` projects below md: 7.2b). Open Graph 1200 × 630.
+
+7.2b **Poster in a Visual Stories project, below md (2.7).** A 16:9 tile
+at 360 px is 320 × 180, so a near-square poster at 84% of its height is
+171 × 151 px and its small print (festival laurels, partner logos) is
+unreadable. Rule, for a project image with `fit: poster`, below 768 px
+only:
+
+- The tile takes the poster's own proportions: `aspect-ratio: {width} /
+  {height}` from content, but never taller than 4:5 (ratio =
+  `max(width / height, 0.8)`, computed in the component, since CSS cannot
+  take a maximum of two ratios).
+- The poster fills the tile: `height: 100%; max-width: 100%;
+  object-fit: contain`, centred. No ink margin is visible when the ratio is
+  the poster's own; a poster taller than 4:5 sits centred on the ink field
+  at the full 4:5 height, ink showing left and right.
+- Tile width: the full container (unchanged). Ink placeholder while
+  loading (7.4), so the reserved box is the final box (no layout shift).
+- From md (768 and above): unchanged, 16:9 ink tile, poster at 84% height.
+
+| Viewport | Tile | Poster shown (Immunity, 1600 × 1418) |
+|---|---|---|
+| 360 | 320 × 284 (the poster's ratio, 1.128) | 320 × 284, 3.5 times the area of the 171 × 151 of 2.6 |
+| 768 | 704 × 396 (16:9) | 375 × 333 (84% height) |
+| 1280 | 1200 × 675 (16:9) | 640 × 567 (84% height) |
+
+Not cropped at any width: the laurels bottom left and the IRIS logo bottom
+right stay whole. The `sizes` attribute is unchanged (the image is as wide
+as the container below md). This applies to Visual Stories projects only;
+other `poster` tiles keep 7.1.
 
 7.3 **Hero image.** The poster frame of Sara's showreel video: a dancer in a
 pale dress against black, 1920 × 1080, `fit: cover`, `focus: 55% 30%` at
@@ -553,19 +650,18 @@ at base; from md, `dt` in a 160 px column, `dd` beside it.
 ### 8.13 Footer
 
 Surface **accent**, ink text. Padding 64 px top, 24 px bottom (base); 128 px
-and 32 px (lg). The `<footer>` carries `id="contact"` on every page, so
-in-page "contact" buttons (Visual Stories, 10.8) can point to `#contact`.
-It is the site's only contact block on every page except the Contact page.
+and 32 px (lg). The `<footer>` carries `id="contact"` on every page except
+Visual Stories, where the page's own contact section carries it (10.8
+item 6; one id per page). It is the site's only contact block on every
+page except the Contact page and Visual Stories.
 
 1. Section label "Contact" (dot in ink).
 2. 24 px. Invitation in `giant` (draft: "Un projet ? Parlons-en." / "A
    project? Let's talk."). Omitted on the Contact page.
-2b. **Page line (optional).** When the current page's content has a
-   `contactLine`, it is shown 24 px (32 px lg) under the invitation, in
-   `lead`, ink, max width cols 1–8 at lg, full width below. Today only
-   Visual Stories has one ("Équipe de tournage 100 % féminine. Basée à
-   Paris, disponible partout." / "All-women film crew. Based in Paris,
-   available worldwide.").
+2b. *Withdrawn in 2.7.* (Was: an optional page line under the
+   invitation.) The Visual Stories crew line stays on the page, on ground,
+   because its highlight is accent and would not show on the accent
+   footer (10.8 item 6). Nothing page-specific is shown in the footer.
 3. 32 px (48 px lg). Email link in `title` style but **not uppercase**
    (`text-transform: none`), underline 3 px, offset 6 px,
    `overflow-wrap: anywhere`. Hover: highlight (inverted, 6.4).
@@ -1249,8 +1345,9 @@ the navigation (8.2). Same slug in both languages; "Visual Stories" is a
 proper name and is not translated.
 
 Shell: standard header (8.2, with its 2 px rule), then the hero directly
-under it. All sections after the hero sit on **ground**; the footer
-(accent) closes the page and is its contact block.
+under it. Everything after the hero sits on **ground**: the intro (1b),
+the sections, and the page's contact section (6); then the footer
+(accent).
 
 1. **Hero.** Full-bleed, surface image on an ink field.
    - Height `85svh` (fallback `85vh`), min 544 px, max 896 px.
@@ -1268,7 +1365,70 @@ under it. All sections after the hero sit on **ground**; the footer
      column), max 100%, `href="#contact"` (the footer, 8.13).
    - Contrast: as 11, checked over the lightest part of the image under
      the text: 4.5:1 for the positioning line, 3:1 for the `h1`.
-2. **Ce que nous faisons / What we do.** `--section-pad` above. Section
+   - Image crops: the wide set on landscape screens, the `portrait` set
+     on screens held upright (`(orientation: portrait)`), as built. The
+     intro (1b) changes nothing in the hero: same height, crops, scrim,
+     `h1`, positioning line and button.
+1b. **Intro (2.7).** Sara's words, directly under the hero and before
+   "Ce que nous faisons". Three parts: a lead question, one paragraph
+   (about 55 words), a closing line. No heading, no section label, no
+   rule, no dot: whitespace alone sets it apart.
+   - **Markup.** One `<div class="container grid">` placed in `<main>`
+     right after the hero `<section>` (not inside it: the hero is a fixed
+     height image box), holding one wrapper `<div>` with three `<p>`, in
+     this order: question, paragraph, closing line. No `<section>`, no
+     `role`, no `aria-label`: an unnamed `<section>` would not be exposed
+     as a region anyway, so a `<div>` says what it is. With no heading
+     between, the intro belongs to the `h1` "Visual Stories" in the
+     outline and is read right after the hero button, before the `h2`
+     "Ce que nous faisons". The question is a `<p>`, never a heading
+     (Sara: no title; a question as a heading would create an empty
+     section). Text rendered through the inline-text component
+     (placeholder markers, `*Title*`); page language inherited.
+   - **Type** (existing tokens only; all three in `lead`, Archivo Normal,
+     line height 1.4, so the block reads as one larger-than-body text):
+
+     | Part | Style | Colour | Wrap |
+     |---|---|---|---|
+     | Question | `lead`, weight **700** | ink (13.2:1) | `text-wrap: balance` |
+     | Paragraph | `lead`, weight 400 | ink (13.2:1) | `text-wrap: pretty` |
+     | Closing line | `lead`, weight 400 | `--text-muted` = `--color-muted`, 6.1:1 on ground (AA for all text) | `text-wrap: balance` |
+
+     The closing line is "lighter" by colour, not italic: Archivo italic
+     is not loaded (`font-synthesis: none` would show it roman), sans
+     italic is excluded (3.2), and Fraunces italic is reserved for the
+     accent word, quotes and film titles, where it would make the line
+     louder, not quieter. `lead` sizes: 20 px at 360, 22.66 px at 768,
+     26 px at 1280.
+   - **Alignment.** Left-aligned (ragged right), on the container's left
+     edge, like the `h1` above and the section labels below. Never
+     centred or justified.
+   - **Measure and spacing:**
+
+     | | 360 (base) | 768 (md) | 1280 (lg) |
+     |---|---|---|---|
+     | Columns | 1–4 (320 px) | 1–8 (704 px) | 1–8 (792 px; 898 px at the 1360 px container) |
+     | Expected characters per line | about 30 | about 62 | about 61 (69 at 1440+) |
+     | Padding above (from the hero's bottom edge) | 96 px (`--space-9`) | 128 px (`--space-10`) | 160 px (`--space-11`) |
+     | Question to paragraph | 16 px | 16 px | 24 px |
+     | Paragraph to closing line | 32 px | 32 px | 48 px |
+     | Padding below (to the top of the "Ce que nous faisons" label) | 96 px | 128 px | 160 px |
+
+     The padding is one step more than `--section-pad` at every
+     breakpoint, for the "sober, high-end" air Sara asks for. The offers
+     section that follows the intro gets `margin-top: 0` (the intro's
+     bottom padding is the gap); without the intro it keeps
+     `--section-pad`. The character counts assume an average advance of
+     about 0.5em in French text; the developer counts the longest line
+     at 1280 in FR and tells the designer if it is outside 58 to 72.
+   - **French typography in content:** U+00A0 before `?`; `’`.
+   - **Content:** `intro` in visual-stories.json (13). Absent, or
+     `"show": false`: the block is not rendered and the offers keep their
+     `--section-pad` margin. An empty part (e.g. no closing line) is not
+     rendered; its gap goes with it.
+   - Nothing moves; same layout in both languages.
+2. **Ce que nous faisons / What we do.** `--section-pad` above (0 after
+   the intro, 1b). Section
    label (`h2`), 32 px, then a `<ul>` of the three offers. Each: image 4:5,
    `cover`, `focus` from content, lazy; 16 px; title in `title` (`h3`);
    12 px; one line in `body`. Base: one column, 48 px apart. md and lg:
@@ -1279,8 +1439,9 @@ under it. All sections after the hero sit on **ground**; the footer
    (`"published": false` is not rendered), strongest first, all identical:
    - 2 px ink rule on top; padding 48 px top and bottom; items 12 px apart
      unless stated.
-   - Image (optional) 16:9, full container width, `cover`, lazy; 24 px
-     under it.
+   - Image (optional) 16:9, full container width, `cover` or `poster`
+     from content, lazy; 24 px under it. A `poster` image below md takes
+     its own proportions (7.2b).
    - Category in `label`, muted. Title in `display` (`h3`), max width 24ch,
      with its `lang`. Meta in `label`, muted, items separated by record
      dots (6.3). Credits in `small`, 24 px under them.
@@ -1300,17 +1461,53 @@ under it. All sections after the hero sit on **ground**; the footer
    `--section-pad` above. Section label, 32 px, one paragraph in `lead`.
    Rendered only when the `team` field exists. When Sara supplies the
    portraits, names and roles, the designer will specify the team grid.
-6. **Contact: no section in the page.** The last section ends with
-   `--section-pad`, then the footer (8.13), which carries `id="contact"`
-   and, on this page, the crew line (8.13 item 2b). The page's own contact
-   section (built: `h2` "Contact", name, email, "Écrire" button, crew line)
-   is removed, because it repeated the footer immediately: two "Contact"
-   headings and two mailto links to the same address in a row. Content
-   fields `contactHeading`, `contactName` and `contactButton` are then
-   unused and can be removed; `contactLine` stays and moves to the footer.
+6. **Contact (2.7: as built, kept).** The 2.5 plan to remove this
+   section and move the crew line to the footer is withdrawn: the crew
+   line's highlight is accent, which cannot show on the accent footer.
+   (The repetition with the footer noted in 2.5 remains an open question
+   for Sara, not part of this spec.)
+   - `<section class="container" id="contact" tabindex="-1"
+     aria-labelledby>`, `--section-pad` above and below; it receives focus
+     from both "Travaillons ensemble" buttons, without a visible outline
+     (it is not a control). Surface ground.
+   - Children: section label `h2` "Contact"; 32 px; `contactName` · email
+     (text link, mailto) in `lead`; 24 px; block button `contactButton`
+     ("Écrire" / "Write to us"), ground variant, fit to its text, mailto;
+     **32 px** (was 24); the crew line.
+   - **Crew line** (Sara, 2026-11-28: highlight it with the accent
+     colour, as the accent word of the titles):
+     - Style: `lead` (was `small`, muted), weight 400, **ink** (was
+       muted). Reason for the larger size: a band on 15 px text looks like
+       a hovered link and is only 16 px tall; at `lead` it matches the
+       name and email line above and closes the page as a claim. Reason
+       for ink: the whole line must be one colour, and muted text on the
+       band would be 2.3:1.
+     - Highlighted part: the first sentence **with its full stop**:
+       "Équipe de tournage 100 % féminine." / "All-women film crew." (the
+       crew is the page's differentiator; "Basée à Paris, disponible
+       partout." stays plain). The full stop is inside the band, so no
+       mark sits on the band's end padding.
+     - Markup, on one template line (a line break would add spaces, as
+       for the home statement): `<p class="t-lead crew-line"><strong
+       class="t-marker">{emphasis}</strong>{after}</p>`, where the line is
+       split at the first occurrence of `contactLineEmphasis` (before,
+       emphasis, after, as the home statement is split). `<strong>`, not
+       `<mark>` (reserved for placeholders, 3.2) and not `<em>`.
+     - Band: the marker band (6.4), geometry table at `lead` there.
+     - Width: the full container at every breakpoint, `text-wrap:
+       pretty`. Expected lines (not measured): FR 3 at 360, 2 at 768, 1 at
+       1280; EN 2, 1, 1. When the highlighted sentence wraps (FR at 360:
+       "Équipe de tournage" / "100 % féminine. Basée à …"), each line
+       fragment gets its own band, 7.1 px apart.
+     - Content: "100 % féminine" is written with U+00A0 after "100" and
+       after "%" (in JSON `100 % féminine`), so "%" never starts a line and
+       "100 % féminine" stays together (also in `contactLineEmphasis`,
+       which must match the line exactly).
+     - Contrast: ink on accent 4.9:1, ink on ground 13.2:1.
 
-Headings: one `h1` (hero), an `h2` per section label, `h3` for offer and
-project titles; the footer's "Contact" is the last `h2`.
+Headings: one `h1` (hero), an `h2` per section label (the intro has
+none), `h3` for offer and project titles; the page's "Contact" `h2`, then
+the footer's.
 
 SEO: see 12.
 
@@ -1407,15 +1604,65 @@ text field is bilingual.
   (`seo.image`: `images/share.jpg`, 1200, 630, bilingual alt); navigation
   labels (five, 8.2); UI strings, including band pause and resume labels;
   film index number is generated (no field).
-- **Any page (2.5):** optional `contactLine`, shown in the footer (8.13 2b).
-- **Visual Stories (2.5):** seo; heading; positioning; hero image;
-  `workWithUs` (button label); offers heading and three offers (title, text,
-  image); work heading; work labels (challenge, done, result, film); work
-  projects (category, title, title language, meta list, credits, challenge,
-  done, result, optional image, optional film slug, optional external link
-  with label and URL, `published`); trusted heading and organisation names;
-  team heading and optional team text; `contactLine`. No longer used:
-  `contactHeading`, `contactName`, `contactButton`.
+- **Any page:** *withdrawn in 2.7* (was: optional `contactLine` in the
+  footer).
+- **Visual Stories (2.5, 2.7):** seo; heading; positioning; hero image
+  (with its `portrait` crop); `workWithUs` (button label); **new (2.7)**
+  `intro` (below); offers heading and three offers (title, text, image);
+  work heading; work labels (challenge, done, result, film); work projects
+  (category, title, title language, meta list, credits, challenge, done,
+  result, optional image with `fit`, optional film slug, optional external
+  link with label and URL, `published`); trusted heading and organisation
+  names; team heading and optional team text; `contactHeading`,
+  `contactName`, `contactButton` (used again, 10.8 item 6); `contactLine`;
+  **new (2.7)** `contactLineEmphasis`.
+
+**Visual Stories `intro` (2.7).** One optional object, placed after
+`workWithUs` in the file. Every part is Text (`{ "fr": …, "en": … }`,
+both required when the part is present), rendered with the inline-text
+rules (placeholder markers, `*Title*`).
+
+| Field | Type | Required | Notes |
+|---|---|---|---|
+| `show` | boolean | No (default `true`) | `false` keeps the block in content but off the site, as `team` and `challenge` do today. If the loader only drops `show: false` on text fields, extend it to this object |
+| `question` | Text | Yes | The lead question, one sentence; build warns over 80 characters |
+| `text` | Text | Yes | One paragraph; build warns over 450 characters |
+| `closing` | Text | No | The isolated closing line; build warns over 80 characters |
+
+```json
+"intro": {
+  "question": {
+    "fr": "Un projet de film, une série photo à produire ?",
+    "en": "A film project, a photo series to produce?"
+  },
+  "text": { "fr": "…", "en": "…" },
+  "closing": {
+    "fr": "Parlez-moi de ce que vous voulez montrer.",
+    "en": "Tell me what you want to show."
+  }
+}
+```
+
+The FR texts are Sara's; the EN lines are draft translations for Sara to
+validate; `text` is the paragraph from her brief.
+
+**Visual Stories `contactLineEmphasis` (2.7).** Text. The part of
+`contactLine` set with the marker band (6.4, 10.8 item 6), copied exactly
+from the line in each language (same characters, including U+00A0). Same
+mechanism as the home `statementEmphasis`: the first occurrence is
+highlighted; empty means no highlight; when it is not found in the line,
+the line is shown plain and the build warns. No markup in content.
+
+```json
+"contactLine": {
+  "fr": "Équipe de tournage 100 % féminine. Basée à Paris, disponible partout.",
+  "en": "All-women film crew. Based in Paris, available worldwide."
+},
+"contactLineEmphasis": {
+  "fr": "Équipe de tournage 100 % féminine.",
+  "en": "All-women film crew."
+}
+```
 - **Home:** featured films (ordered list of references, up to 3). **New:**
   hero image (`src`, `width`, `height`, `alt`, `focus`, optional `caption`).
 - **Image (everywhere an image is referenced). New fields:** `fit`
@@ -1542,6 +1789,13 @@ panel animation is CSS (8.17).
 
 ## Change log
 
+- 2.7 (2026-11-28), Sara's brief for the Visual Stories page: new intro
+  block under the hero, no heading, three parts in `lead` (10.8 item 1b,
+  13); the crew line is highlighted with the new marker band, in `lead`
+  and ink (6.4, 3.2, 10.8 item 6, 13 `contactLineEmphasis`); the page's
+  contact section is kept as built and the footer page line is withdrawn
+  (8.13, 10.8 item 6, 13); `poster` project images below md take the
+  poster's own proportions, max 4:5 (7.1, 7.2, 7.2b, 10.8 item 3).
 - 2.6 (2026-11-26), Sara's request to read press articles on the site:
   press rows open in place into an article panel, one at a time, each with
   its own `#{slug}` (8.17, new); press row behaviours and glyphs (8.10);

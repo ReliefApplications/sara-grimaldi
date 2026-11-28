@@ -100,15 +100,21 @@ const PORTRAIT_MEDIA = '(orientation: portrait)';
       }
     }
 
+    // One definite cell, so the image's 84% height resolves against the
+    // tile (with an auto row it falls back to the image's own size and the
+    // bottom of the poster is clipped).
     :host(.poster) {
       display: grid;
+      grid-template: 100% / 100%;
       place-items: center;
       background: var(--color-ink);
 
+      // 84% of the tile (7.1). A tile shaped like its poster sets both to
+      // 100% (Visual Stories below md, 7.2b).
       img {
         width: auto;
-        max-width: 84%;
-        height: 84%;
+        max-width: var(--poster-size, 84%);
+        height: var(--poster-size, 84%);
         object-fit: contain;
       }
     }

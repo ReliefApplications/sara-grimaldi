@@ -210,6 +210,8 @@ export interface VisualStoriesPage {
   hero: ImageRef;
   /** The one button, repeated; it leads to the contact block. */
   workWithUs: Text;
+  /** Sara's words under the hero (design system 10.8 item 1b); absent while `"show"` is false. */
+  intro?: VisualStoriesIntro;
   offersHeading: Text;
   /** Three offers: one line and one image each. */
   offers: { title: Text; text: Text; image: ImageRef }[];
@@ -226,6 +228,19 @@ export interface VisualStoriesPage {
   contactName: string;
   contactButton: Text;
   contactLine: Text;
+  /**
+   * The part of `contactLine` set with the marker band, copied exactly from
+   * it (6.4); its first occurrence is highlighted. Empty: no highlight.
+   */
+  contactLineEmphasis?: Text;
+}
+
+/** Visual Stories intro (design system 13): a question, a paragraph, a closing line. */
+export interface VisualStoriesIntro {
+  show?: boolean;
+  question: Text;
+  text: Text;
+  closing?: Text;
 }
 
 export interface VisualStoriesProject {

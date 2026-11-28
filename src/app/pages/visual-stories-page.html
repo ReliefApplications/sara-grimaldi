@@ -22,8 +22,29 @@
     </div>
   </section>
 
+  <!-- 1b. Intro: Sara's words, no heading; it belongs to the h1 above. -->
+  @if (page.intro; as intro) {
+    <div class="container grid intro">
+      <div class="intro-text">
+        @if (intro.question) {
+          <p class="t-lead intro-question"><app-inline-text [text]="intro.question" /></p>
+        }
+        @if (intro.text) {
+          <p class="t-lead intro-paragraph"><app-inline-text [text]="intro.text" /></p>
+        }
+        @if (intro.closing) {
+          <p class="t-lead intro-closing"><app-inline-text [text]="intro.closing" /></p>
+        }
+      </div>
+    </div>
+  }
+
   <!-- 2. The three offers: one line and one image each. -->
-  <section class="container block" aria-labelledby="offers-label">
+  <section
+    class="container block offers-section"
+    [class.after-intro]="!!page.intro"
+    aria-labelledby="offers-label"
+  >
     <h2 class="section-label t-label" id="offers-label">{{ page.offersHeading }}</h2>
     <ul class="offers">
       @for (offer of page.offers; track $index) {
@@ -44,7 +65,11 @@
     @for (project of work(); track $index) {
       <article class="project">
         @if (project.image; as image) {
-          <div class="project-image">
+          <div
+            class="project-image"
+            [class.poster]="image.fit === 'poster'"
+            [style.--poster-ratio]="project.posterRatio"
+          >
             <app-content-image [image]="image" [sizes]="sizes.full" />
           </div>
         }
@@ -98,7 +123,7 @@
   <!-- 6. Contact: one person, one address. The footer below repeats the invitation. -->
   @if (site(); as site) {
     <section
-      class="container block contact"
+      class="container block contact surface-ground"
       id="contact"
       #contact
       tabindex="-1"
@@ -112,7 +137,9 @@
       <a appBlockButton class="contact-button" [href]="'mailto:' + site.contact.email">{{
         page.contactButton
       }}</a>
-      <p class="t-small t-muted">{{ page.contactLine }}</p>
+      <!-- Kept on one line: a line break would add spaces around the band. -->
+      <!-- prettier-ignore -->
+      <p class="t-lead crew-line">{{ crewLine().before }}@if (crewLine().emphasis) {<strong class="t-marker">{{ crewLine().emphasis }}</strong>}{{ crewLine().after }}</p>
     </section>
   }
 }

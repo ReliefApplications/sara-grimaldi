@@ -124,6 +124,35 @@ $accent-band-top: $fraunces-ascent - math.div($display-line - $accent-gap, $acce
   -webkit-box-decoration-break: clone;
 }
 
+// Marker band (6.4, 2.7): a phrase marked in content inside running text
+// (lead, body, small). The accent word's band, without its change of face,
+// size or weight, so it is measured in the em of the line itself. Archivo
+// (units per em 1000): ascent 878, cap height 686. The band covers the caps
+// plus $marker-pad above and below; the inline box starts at the ascent.
+$archivo-ascent: 0.878;
+$marker-pad: 0.18;
+$marker-band: $archivo-cap + 2 * $marker-pad; // 1.046em
+$marker-band-top: $archivo-ascent - $archivo-cap - $marker-pad; // 0.012em
+
+.t-marker {
+  // The band's left padding hangs into the margin: the first letter stays
+  // aligned with the text above. No negative end margin: the word space after
+  // the band stays whole.
+  margin-inline-start: -0.12em;
+  padding-inline: 0.12em;
+  background: linear-gradient(var(--highlight-bg), var(--highlight-bg)) 0 #{$marker-band-top}em /
+    100% #{$marker-band}em no-repeat;
+  color: var(--highlight-text);
+  font-weight: inherit; // overrides the bold of <strong>
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+
+  // The <strong> remains for assistive technology.
+  @media (forced-colors: active) {
+    background: none;
+  }
+}
+
 // A fact still to be supplied: nobody must mistake it for real information.
 .t-placeholder {
   padding: 0 var(--space-1);

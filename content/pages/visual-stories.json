@@ -40,6 +40,21 @@
     "fr": "Travaillons ensemble",
     "en": "Work with us"
   },
+  "intro": {
+    "_note": "Sara's words (2026-11-28), design system 10.8 item 1b. The English is a draft translation for Sara to validate. \"show\": false keeps it off the site.",
+    "question": {
+      "fr": "Un projet de film, une série photo à produire ?",
+      "en": "A film project, a photo series to produce?"
+    },
+    "text": {
+      "fr": "Je réalise des films depuis plus de vingt ans et je conçois des récits en images pour raconter vos histoires. Pour chaque projet, je réunis des professionnelles expérimentées de l’image et du son et je coordonne leur travail, pour l’ensemble de la production ou pour une étape précise : écriture, tournage, photographie, son, montage.",
+      "en": "I’ve been directing films for over twenty years, creating visual narratives to bring your stories to life. For each project, I bring together experienced image and sound professionals and coordinate their work, for the whole production or for one specific stage: writing, filming, photography, sound, editing."
+    },
+    "closing": {
+      "fr": "Parlez-moi de ce que vous voulez montrer.",
+      "en": "Tell me what you want to show."
+    }
+  },
   "offersHeading": {
     "fr": "Ce que nous faisons",
     "en": "What we do"
@@ -167,15 +182,14 @@
         "en": "About 30 screenings in partnership with the Établissement français du sang, and an honourable mention at the Sport Movies & TV festival."
       },
       "image": {
-        "_source": "Source: poster frame of “TRAILER IMMUNITY” on Sara's Vimeo channel (video 411476434). Placeholder: Sara can replace or veto it. Cropped to leave out the lettering.",
-        "src": "images/films/immunity.webp",
-        "width": 1474,
-        "height": 1080,
-        "widths": [480, 768, 1152, 1474],
-        "focus": "30% 10%",
+        "_source": "Source: the film's poster, sent by Sara (2026-11-28, 1600 × 1418 JPEG). Shown whole (fit poster, design system 7.1) so the festival laurels and the IRIS logo are never cropped.",
+        "src": "images/visual-stories/immunity-poster.webp",
+        "width": 1152,
+        "height": 1021,
+        "fit": "poster",
         "alt": {
-          "fr": "Un cycliste casqué, vu de dos, arrêté au bord d’un canal sous un ciel nuageux.",
-          "en": "A cyclist in a helmet, seen from behind, stopped beside a canal under a cloudy sky."
+          "fr": "Affiche du film Immunity : un cycliste casqué, vu de dos, arrêté au bord d’un canal. En bas à gauche, les lauriers de ses sélections et prix en festival ; en bas à droite, le logo de l’association IRIS, qui a soutenu le film.",
+          "en": "Poster for the film Immunity: a cyclist in a helmet, seen from behind, stopped beside a canal. Bottom left, the laurels of its festival selections and awards; bottom right, the logo of the IRIS association, which supported the film."
         }
       },
       "film": "immunity"
@@ -278,6 +292,17 @@
         "fr": "Diffusé sur TP+.",
         "en": "Broadcast on TP+."
       },
+      "image": {
+        "_source": "Source: a frame of the report with the TP+ logo, sent by Sara (2026-11-28, 1600 × 900 JPEG). Already 16:9, so the card shows it uncropped. The player is not named: we do not know who he is.",
+        "src": "images/visual-stories/tp-plus-rugby.webp",
+        "width": 1600,
+        "height": 900,
+        "widths": [480, 768, 1152, 1600],
+        "alt": {
+          "fr": "Un joueur de rugby en débardeur bleu marine, filmé en gros plan en plein air, sourit devant des arbres. Le logo de TP+ est en haut à droite.",
+          "en": "A rugby player in a navy vest, filmed in close-up outdoors, smiles in front of trees. The TP+ logo is in the top right corner."
+        }
+      },
       "link": {
         "label": {
           "fr": "Voir le reportage",
@@ -318,7 +343,11 @@
     "en": "Write to us"
   },
   "contactLine": {
-    "fr": "Équipe de tournage 100 % féminine. Basée à Paris, disponible partout.",
+    "fr": "Équipe de tournage 100 % féminine. Basée à Paris, disponible partout.",
     "en": "All-women film crew. Based in Paris, available worldwide."
+  },
+  "contactLineEmphasis": {
+    "fr": "Équipe de tournage 100 % féminine.",
+    "en": "All-women film crew."
   }
 }

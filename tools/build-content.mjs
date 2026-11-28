@@ -36,6 +36,7 @@ import {
   FAMILIES,
   IMAGE_FITS,
   IMAGE_WIDTHS,
+  INTRO_LIMITS,
   LEGAL_PAGE_IDS,
   ORGANISATION_KINDS,
   PLACEHOLDER_PATTERN,
@@ -275,6 +276,51 @@ export function checkPressArticle(item, file, { site, problem, warning }) {
   return { ...item, article: published };
 }
 
+/**
+ * Checks what the Visual Stories page adds to the required fields (design
+ * system 13): the optional intro, and the part of the crew line set with the
+ * marker band. `problem` stops the build, `warning` only reports.
+ */
+export function checkVisualStories(page, file, { problem, warning }) {
+  const where = (path) => `${shownPath(file)}: "${path}"`;
+  const intro = page.intro;
+  if (intro !== undefined && !isHidden(intro)) {
+    if (!isObject(intro)) {
+      problem(`${where('intro')} must be an object with "question", "text" and "closing"`);
+    } else {
+      for (const [part, limit] of Object.entries(INTRO_LIMITS)) {
+        const value = intro[part];
+        if (value === undefined && part === 'closing') continue;
+        if (!(isText(value) && !isEmpty(value.en))) {
+          problem(
+            `${where(`intro.${part}`)} needs a French and an English text: { "fr": "…", "en": "…" }`,
+          );
+          continue;
+        }
+        for (const lang of ['fr', 'en']) {
+          if (value[lang].length > limit) {
+            warning(
+              `${where(`intro.${part}.${lang}`)} has ${value[lang].length} characters; keep it under ${limit}`,
+            );
+          }
+        }
+      }
+    }
+  }
+  // The highlighted part must be found in the line, or the line is shown plain.
+  for (const lang of ['fr', 'en']) {
+    const emphasis = page.contactLineEmphasis?.[lang];
+    const line = page.contactLine?.[lang] ?? '';
+    const french = lang === 'fr';
+    if (emphasis && !typeset(line, french).includes(typeset(emphasis, french))) {
+      warning(
+        `${where(`contactLineEmphasis.${lang}`)} is not in "contactLine.${lang}" (copy it exactly, ` +
+          'with the same spaces); the line is shown without highlight',
+      );
+    }
+  }
+}
+
 /** Every image reference (an object with a "src") inside a value. */
 export function imagesIn(value) {
   if (Array.isArray(value)) return value.flatMap(imagesIn);
@@ -391,6 +437,9 @@ export function buildContent({ production = false, fixtures = false } = {}) {
     const page = read(`pages/${id}.json`);
     if (page) {
       check(page, `pages/${id}.json`, required, PROSE_FIELDS[`pages/${id}`]);
+      if (id === 'visual-stories') {
+        checkVisualStories(page, `pages/${id}.json`, { problem, warning });
+      }
       write(`pages/${id}.json`, page);
       pages[id] = page;
     }

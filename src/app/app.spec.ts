@@ -15,6 +15,7 @@ import notFound from '../../.generated/content/pages/not-found.json';
 import pressPage from '../../.generated/content/pages/press.json';
 import privacy from '../../.generated/content/pages/privacy.json';
 import site from '../../.generated/content/site.json';
+import visualStories from '../../.generated/content/pages/visual-stories.json';
 // Test items, never published (tools/fixtures/README.md).
 import fixtureBroadcast from '../../tools/fixtures/press/test-broadcast.json';
 import fixtureExcerpt from '../../tools/fixtures/press/test-excerpt.json';
@@ -23,6 +24,7 @@ import fixtureNothing from '../../tools/fixtures/press/test-nothing-to-read.json
 import fixturePodcast from '../../tools/fixtures/press/test-podcast.json';
 import { App } from './app';
 import { routes } from './core/site-routes';
+import { posterRatio } from './pages/visual-stories-page';
 
 /** The real files of /content, so the tests also check their shape. */
 const CONTENT: Record<string, object> = {
@@ -36,6 +38,7 @@ const CONTENT: Record<string, object> = {
   'content/pages/contact.json': contact,
   'content/pages/legal.json': legal,
   'content/pages/privacy.json': privacy,
+  'content/pages/visual-stories.json': visualStories,
   'content/collections/films.json': films,
   'content/collections/press.json': press,
   'content/collections/in-development.json': inDevelopment,
@@ -326,6 +329,89 @@ describe('App', () => {
     expect(localStorage.getItem('sg-privacy-notice')).toBe(site.privacyNotice.version);
     expect(localStorage.length).toBe(1);
   });
+  describe('Visual Stories', () => {
+    const url = 'content/pages/visual-stories.json';
+    const withContent = async (content: object, run: () => Promise<void>) => {
+      CONTENT[url] = content;
+      try {
+        await run();
+      } finally {
+        CONTENT[url] = visualStories;
+      }
+    };
+
+    it('shows the intro under the hero: question, paragraph, closing line, no heading', async () => {
+      await open('/fr/visual-stories');
+      const intro = page.querySelector('main .intro');
+      const parts = [...(intro?.querySelectorAll('p') ?? [])].map((p) => p.textContent?.trim());
+      expect(parts).toEqual([
+        visualStories.intro.question.fr,
+        visualStories.intro.text.fr,
+        visualStories.intro.closing.fr,
+      ]);
+      expect(parts[0]).toContain('\u00A0?');
+      expect(intro?.querySelector('h1, h2, h3, section')).toBeNull();
+      expect(intro?.previousElementSibling?.classList).toContain('hero');
+      expect(page.querySelector('.offers-section')?.classList).toContain('after-intro');
+    });
+
+    it('leaves the intro out when the content has none', async () => {
+      const { intro, ...withoutIntro } = visualStories;
+      expect(intro).toBeTruthy();
+      await withContent(withoutIntro, async () => {
+        await open('/fr/visual-stories');
+        expect(page.querySelector('.intro')).toBeNull();
+        expect(page.querySelector('.offers-section')?.classList).not.toContain('after-intro');
+      });
+    });
+
+    it('leaves out an intro part that is not in the content', async () => {
+      const { closing, ...noClosing } = visualStories.intro;
+      expect(closing).toBeTruthy();
+      await withContent({ ...visualStories, intro: noClosing }, async () => {
+        await open('/en/visual-stories');
+        expect(page.querySelectorAll('.intro p').length).toBe(2);
+        expect(page.querySelector('.intro-closing')).toBeNull();
+      });
+    });
+
+    it('sets the first sentence of the crew line on the marker band', async () => {
+      for (const lang of ['fr', 'en'] as const) {
+        await open(`/${lang}/visual-stories`);
+        const line = page.querySelector('#contact .crew-line');
+        expect(line?.textContent).toBe(visualStories.contactLine[lang]);
+        expect(line?.querySelector('strong.t-marker')?.textContent).toBe(
+          visualStories.contactLineEmphasis[lang],
+        );
+      }
+      expect(page.querySelectorAll('[id="contact"]').length).toBe(1);
+    });
+
+    it('shows the crew line plain when the highlighted part is not in it', async () => {
+      const content = { ...visualStories, contactLineEmphasis: { fr: 'absent', en: 'absent' } };
+      await withContent(content, async () => {
+        await open('/fr/visual-stories');
+        const line = page.querySelector('.crew-line');
+        expect(line?.textContent).toBe(visualStories.contactLine.fr);
+        expect(line?.querySelector('strong')).toBeNull();
+      });
+    });
+
+    it('gives a poster project tile the poster’s ratio, never taller than 4:5', async () => {
+      await open('/fr/visual-stories');
+      const tiles = [...page.querySelectorAll<HTMLElement>('.project-image')];
+      const posters = tiles.filter((tile) => tile.classList.contains('poster'));
+      expect(posters.length).toBe(1);
+      expect(Number(posters[0].style.getPropertyValue('--poster-ratio'))).toBeCloseTo(1152 / 1021);
+      for (const tile of tiles.filter((tile) => !posters.includes(tile))) {
+        expect(tile.style.getPropertyValue('--poster-ratio')).toBe('');
+      }
+      expect(posterRatio({ fit: 'poster', width: 600, height: 1000 })).toBe('0.8');
+      expect(posterRatio({ fit: 'cover', width: 1600, height: 1418 })).toBeNull();
+      expect(posterRatio(undefined)).toBeNull();
+    });
+  });
+
   describe('press article panel', () => {
     const url = 'content/collections/press.json';
     const button = (slug: string) => page.querySelector<HTMLButtonElement>(`#${slug}-button`);

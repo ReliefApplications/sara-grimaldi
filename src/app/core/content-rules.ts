@@ -101,6 +101,9 @@ export const PRESS_PANEL_KEYS = [
   'reproduced',
 ] as const;
 
+/** Limits of the Visual Stories intro (design system 13); longer texts make the build warn. */
+export const INTRO_LIMITS = { question: 80, text: 450, closing: 80 };
+
 /** Limits of the press article panel (8.17); longer texts make the build warn. */
 export const PRESS_LIMITS = { summary: 300, excerpt: 450, excerptParagraphs: 2 };
 
@@ -128,7 +131,15 @@ const legalProse = [
  */
 export const PROSE_FIELDS: Record<string, string[]> = {
   'pages/about': ['biography', 'career[].text', 'career[].detail'],
-  'pages/visual-stories': ['work[].challenge', 'work[].done', 'work[].result', 'team'],
+  'pages/visual-stories': [
+    'intro.question',
+    'intro.text',
+    'intro.closing',
+    'work[].challenge',
+    'work[].done',
+    'work[].result',
+    'team',
+  ],
   'pages/legal': legalProse,
   'pages/privacy': legalProse,
   films: ['synopsis', 'statement'],

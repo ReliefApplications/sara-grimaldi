@@ -115,6 +115,16 @@ Other content:
   ("The people behind the camera") is off for now: its text, `"team"`, has
   `"show": false`; remove that line once the text is written to show it again
   under its heading, `"teamHeading"`.
+- **Visual Stories intro** (`"intro"` in the same file): the question, the
+  paragraph (`"text"`) and the closing line shown under the first image.
+  Add `"show": false` to hide the whole block; remove `"closing"` to show
+  no closing line. The build warns when the question or the closing line is
+  over 80 characters, or the paragraph over 450.
+- **Highlighted crew line** on Visual Stories: `"contactLineEmphasis"` is the
+  part of `"contactLine"` shown on a coloured band. Copy it exactly from the
+  line, in each language (in French, "100 % féminine" uses non-breaking
+  spaces: copy them too). If it is not found in the line, the line is shown
+  without the band and the build warns. Leave it empty for no band.
 - **Credential badge** on the About page: `"badge"` in
   `content/pages/about.json` (a logo file, its `"size"` and description);
   remove the block to show none.

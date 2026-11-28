@@ -1,5 +1,6 @@
 import { Component, computed, ElementRef, inject, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ImageRef } from '../core/content.models';
 import { ContentService } from '../core/content.service';
 import { CurrentRouteService } from '../core/current-route';
 import { PageHeading } from '../core/page-heading';
@@ -12,7 +13,19 @@ import { InlineText } from '../shared/inline-text';
 import { LogoGrid } from '../shared/logo-grid';
 
 /**
- * Visual Stories: Sara's collective. Order from Sara's brief: hero, three
+ * The tile ratio of a `poster` project image below md (design system 7.2b):
+ * the poster's own proportions, never taller than 4:5. CSS cannot take the
+ * larger of two ratios, so it is computed here. Null for any other image.
+ */
+export function posterRatio(image?: Pick<ImageRef, 'fit' | 'width' | 'height'>): string | null {
+  if (image?.fit !== 'poster' || !image.width || !image.height) {
+    return null;
+  }
+  return String(Math.max(image.width / image.height, 0.8));
+}
+
+/**
+ * Visual Stories: Sara's collective. Order from Sara's brief: hero, intro, three
  * offers, selected work, trusted by, team, contact; one button repeated.
  */
 @Component({
@@ -52,12 +65,28 @@ export class VisualStoriesPage {
     const labels = page.workLabels;
     return page.work.map((project) => ({
       ...project,
+      posterRatio: posterRatio(project.image),
       rows: [
         { label: labels.challenge, value: project.challenge },
         { label: labels.done, value: project.done },
         { label: labels.result, value: project.result },
       ].filter((row): row is { label: string; value: string } => !!row.value),
     }));
+  });
+
+  /** The crew line split around the phrase set with the marker band, if any (10.8 item 6). */
+  protected readonly crewLine = computed(() => {
+    const page = this.page();
+    const text = page?.contactLine ?? '';
+    const emphasis = page?.contactLineEmphasis ?? '';
+    const start = emphasis ? text.indexOf(emphasis) : -1;
+    return start < 0
+      ? { before: text, emphasis: '', after: '' }
+      : {
+          before: text.slice(0, start),
+          emphasis,
+          after: text.slice(start + emphasis.length),
+        };
   });
 
   /**

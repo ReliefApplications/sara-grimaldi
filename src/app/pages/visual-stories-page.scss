@@ -58,7 +58,54 @@
   margin-bottom: var(--space-6);
 }
 
-// 2. Offers
+// 1b. Intro: Sara's words in lead, set apart by whitespace alone.
+.intro {
+  padding-block: var(--space-9);
+
+  @include md {
+    padding-block: var(--space-10);
+  }
+
+  @include lg {
+    padding-block: var(--space-11);
+  }
+}
+
+.intro-text {
+  @include lg {
+    grid-column: 1 / 9;
+  }
+}
+
+.intro-question {
+  font-weight: 700;
+  text-wrap: balance;
+}
+
+.intro-paragraph {
+  margin-top: var(--space-4);
+  text-wrap: pretty;
+
+  @include lg {
+    margin-top: var(--space-5);
+  }
+}
+
+.intro-closing {
+  margin-top: var(--space-6);
+  color: var(--text-muted);
+  text-wrap: balance;
+
+  @include lg {
+    margin-top: var(--space-7);
+  }
+}
+
+// 2. Offers. After the intro, its bottom padding is the gap.
+.offers-section.after-intro {
+  margin-top: 0;
+}
+
 .offers {
   display: grid;
   gap: var(--space-7) var(--gutter);
@@ -90,6 +137,20 @@
 .project-image {
   aspect-ratio: 16 / 9;
   margin-bottom: var(--space-5);
+
+  // A poster below md: the tile takes the poster's proportions, at most 4:5,
+  // and the poster fills it (7.2b). From md: the 16:9 ink tile (7.1).
+  &.poster {
+    --poster-size: 100%;
+
+    aspect-ratio: var(--poster-ratio, 16 / 9);
+
+    @include md {
+      --poster-size: 84%;
+
+      aspect-ratio: 16 / 9;
+    }
+  }
 }
 
 .project-title {
@@ -130,4 +191,13 @@
   > * + * {
     margin-top: var(--space-5);
   }
+}
+
+// The crew line (10.8 item 6): lead, ink, its first sentence on the marker band.
+.contact > * + .crew-line {
+  margin-top: var(--space-6);
+}
+
+.crew-line {
+  text-wrap: pretty;
 }
