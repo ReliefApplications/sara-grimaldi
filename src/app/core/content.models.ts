@@ -245,9 +245,13 @@ export interface VisualStoriesIntro {
 
 export interface VisualStoriesProject {
   category: Text;
-  title: string;
-  /** Language of the title, for screen readers, e.g. "it". */
-  titleLang: string;
+  /** One title for both languages, or `{ "fr": …, "en": … }` when it is translated. */
+  title: string | Text;
+  /**
+   * Language of a title written once, for screen readers, e.g. "it". Leave it
+   * out for a translated title: each side is in the page's language.
+   */
+  titleLang?: string;
   meta: Localized<string[]>;
   credits: Text;
   /** Hidden with `"show": false` until Sara supplies it. */

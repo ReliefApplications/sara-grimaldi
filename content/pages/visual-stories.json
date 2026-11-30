@@ -236,36 +236,6 @@
       "film": "il-bosco-incantato"
     },
     {
-      "published": false,
-      "_note": "Hidden until Sara finds the video and fills in the brackets.",
-      "category": {
-        "fr": "Marque et récit",
-        "en": "Brand and narrative"
-      },
-      "title": "[à compléter : titre du film]",
-      "titleLang": "fr",
-      "meta": {
-        "fr": ["Adobe MAX avec Woodkid", "[à compléter : année]"],
-        "en": ["Adobe MAX with Woodkid", "[to be completed: year]"]
-      },
-      "credits": {
-        "fr": "[à compléter : rôle de Sara, autres crédits]",
-        "en": "[to be completed: Sara's role, other credits]"
-      },
-      "challenge": {
-        "fr": "[à compléter : une phrase]",
-        "en": "[to be completed: one sentence]"
-      },
-      "done": {
-        "fr": "[à compléter : une phrase]",
-        "en": "[to be completed: one sentence]"
-      },
-      "result": {
-        "fr": "[à compléter : une phrase]",
-        "en": "[to be completed: one sentence]"
-      }
-    },
-    {
       "category": {
         "fr": "Reportage",
         "en": "Reportage"
@@ -309,6 +279,54 @@
           "en": "Watch the report"
         },
         "url": "https://vimeo.com/1221083779"
+      }
+    },
+    {
+      "category": {
+        "fr": "Brand Content",
+        "en": "Brand Content"
+      },
+      "title": {
+        "fr": "Woodkid pour Adobe MAX",
+        "en": "Woodkid for Adobe MAX"
+      },
+      "meta": {
+        "fr": ["Adobe MAX", "zest4.tv", "2020"],
+        "en": ["Adobe MAX", "zest4.tv", "2020"]
+      },
+      "credits": {
+        "fr": "Réalisation et production : Sara Grimaldi",
+        "en": "Director/Producer: Sara Grimaldi"
+      },
+      "challenge": {
+        "fr": "Permettre à Woodkid de parler de son utilisation des outils Adobe dans son travail de motion design, en particulier sur son clip *Goliath*.",
+        "en": "Let Woodkid talk about how he uses Adobe tools in his motion design work, in particular on his music video *Goliath*."
+      },
+      "done": {
+        "fr": "Un court documentaire de 12 minutes, portrait de l’artiste.",
+        "en": "A 12-minute short documentary portrait of the artist."
+      },
+      "result": {
+        "fr": "Présenté à Adobe MAX, avec une version courte diffusée sur les canaux d’Adobe.",
+        "en": "Shown at Adobe MAX, with a shorter version shared on Adobe’s channels."
+      },
+      "image": {
+        "_source": "Source: a frame of the film, sent by Sara (2026-11-30, 1600 × 900 JPEG). Already 16:9, so the card shows it uncropped.",
+        "src": "images/visual-stories/woodkid-adobe-max.webp",
+        "width": 1600,
+        "height": 900,
+        "widths": [480, 768, 1152, 1600],
+        "alt": {
+          "fr": "Woodkid en interview, casquette noire et chemise en jean, devant un mur d’images.",
+          "en": "Woodkid being interviewed, in a black cap and a denim shirt, in front of a wall of pictures."
+        }
+      },
+      "link": {
+        "label": {
+          "fr": "Voir le film",
+          "en": "Watch the film"
+        },
+        "url": "https://vimeo.com/1251270705"
       }
     }
   ],

@@ -321,6 +321,16 @@ export function checkVisualStories(page, file, { problem, warning }) {
       }
     }
   }
+  // A title written once is read aloud in the page's language unless it names its own.
+  for (const [index, project] of (Array.isArray(page.work) ? page.work : []).entries()) {
+    if (project?.published === false) continue;
+    if (typeof project?.title === 'string' && !project.titleLang) {
+      warning(
+        `${where(`work[${index}].title`)} is written once without "titleLang"; add its language ` +
+          '(e.g. "titleLang": "en"), or translate it as { "fr": "…", "en": "…" }',
+      );
+    }
+  }
   // The highlighted part must be found in the line, or the line is shown plain.
   for (const lang of ['fr', 'en']) {
     const emphasis = page.contactLineEmphasis?.[lang];

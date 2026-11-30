@@ -111,7 +111,11 @@ Other content:
   to send visitors to a video or an article on another site, add
   `"link": { "label": { "fr": "Voir le reportage", "en": "Watch the report" }, "url": "https://…" }`
   to the project. The link opens in a new window; remove the block to show
-  none. `"published": false` keeps a project off the site. The team section
+  none. `"published": false` keeps a project off the site. A title that is
+  the same in both languages is written once, with its language in
+  `"titleLang"` (e.g. `"title": "Il bosco incantato", "titleLang": "it"`);
+  a translated title is written as `{ "fr": "…", "en": "…" }`, without
+  `"titleLang"`. The team section
   ("The people behind the camera") is off for now: its text, `"team"`, has
   `"show": false`; remove that line once the text is written to show it again
   under its heading, `"teamHeading"`.

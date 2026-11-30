@@ -133,3 +133,16 @@ test('a word of more than 12 letters in an offer title makes the build warn', ()
     /"offers\[0\]\.title\.fr" has the word "Cinématographie" of 15 letters/,
   );
 });
+
+test('a project title written once without "titleLang" makes the build warn', () => {
+  const work = [
+    { title: 'Il bosco incantato', titleLang: 'it' },
+    { title: { fr: 'Woodkid pour Adobe MAX', en: 'Woodkid for Adobe MAX' } },
+    { title: 'Hidden', published: false },
+  ];
+  assert.deepEqual(checkPage({ contactLine: line, work }), { problems: [], warnings: [] });
+  const { problems, warnings } = checkPage({ contactLine: line, work: [...work, { title: 'X' }] });
+  assert.deepEqual(problems, []);
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], /"work\[3\]\.title" is written once without "titleLang"/);
+});

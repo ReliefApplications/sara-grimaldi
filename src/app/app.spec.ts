@@ -397,6 +397,29 @@ describe('App', () => {
       });
     });
 
+    it('shows a translated project title in each language, without a lang of its own', async () => {
+      const project = visualStories.work.find((item) => typeof item.title === 'object');
+      expect(project).toBeTruthy();
+      const title = project!.title as { fr: string; en: string };
+      for (const lang of ['fr', 'en'] as const) {
+        await open(`/${lang}/visual-stories`);
+        const titles = [...page.querySelectorAll('.project-title')];
+        const heading = titles.find((h) => h.textContent?.trim() === title[lang]);
+        expect(heading).toBeTruthy();
+        expect(heading?.hasAttribute('lang')).toBe(false);
+      }
+    });
+
+    it('gives a project title written once the language set in its titleLang', async () => {
+      const project = { ...visualStories.work[0], title: 'Il bosco incantato', titleLang: 'it' };
+      await withContent({ ...visualStories, work: [project] }, async () => {
+        await open('/fr/visual-stories');
+        const heading = page.querySelector('.project-title');
+        expect(heading?.textContent?.trim()).toBe('Il bosco incantato');
+        expect(heading?.getAttribute('lang')).toBe('it');
+      });
+    });
+
     it('gives a poster project tile the poster’s ratio, never taller than 4:5', async () => {
       await open('/fr/visual-stories');
       const tiles = [...page.querySelectorAll<HTMLElement>('.project-image')];
