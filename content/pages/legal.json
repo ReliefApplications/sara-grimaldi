@@ -14,7 +14,7 @@
     "fr": "Mentions légales",
     "en": "Legal notice"
   },
-  "updated": "2026-11-14",
+  "updated": "2026-12-02",
   "sections": [
     {
       "id": "editeur",
@@ -126,14 +126,14 @@
       "list": {
         "fr": [
           "Images extraites des films de Sara Grimaldi, © Sara Grimaldi et leurs ayants droit respectifs.",
-          "Portrait : [à compléter : crédit du portrait].",
+          "Portrait : Matteo Pellegrinuzzi.",
           "Les logos et marques cités appartiennent à leurs titulaires respectifs.",
           "Site conçu et réalisé par Relief Applications.",
           "Typographies : Archivo et Fraunces, distribuées sous licence SIL Open Font License 1.1."
         ],
         "en": [
           "Images taken from the films of Sara Grimaldi, © Sara Grimaldi and their respective rights holders.",
-          "Portrait: [to be completed: portrait credit].",
+          "Portrait: Matteo Pellegrinuzzi.",
           "The logos and trademarks shown belong to their respective owners.",
           "Site designed and built by Relief Applications.",
           "Typefaces: Archivo and Fraunces, distributed under the SIL Open Font License 1.1."

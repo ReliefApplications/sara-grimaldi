@@ -285,19 +285,18 @@ describe('App', () => {
     }
   });
 
-  it('renders the legal pages with highlighted placeholders and footer links', async () => {
+  it('renders the legal pages and footer links', async () => {
     await open('/fr/mentions-legales');
     expect(text('h1')).toBe('Mentions légales');
     expect(head('meta[name="robots"]', 'content')).toBe('noindex');
     expect(page.querySelector('#editeur + ul')?.textContent).toContain('Relief Applications');
     expect(page.querySelector('#editeur + ul')?.textContent).toContain('RCS Toulouse 804 995 207');
-    expect(text('.updated')).toContain('14 novembre 2026');
-    // What is not known yet is still marked, never invented.
-    expect(page.querySelectorAll('main mark').length).toBe(1);
+    expect(text('.updated')).toContain('2 décembre 2026');
+    // Every placeholder has been filled in.
+    expect(page.querySelectorAll('main mark').length).toBe(0);
     expect(
       page.querySelector('main a[href="mailto:contact@reliefapplications.org"]'),
     ).not.toBeNull();
-    expect(text('main mark')).toMatch(/^\[à compléter/);
     expect(page.querySelector('main a[href="mailto:info@saragrimaldi.com"]')).not.toBeNull();
     const links = [...page.querySelectorAll('footer nav a')].map((a) => a.getAttribute('href'));
     expect(links).toEqual(['/fr/mentions-legales', '/fr/confidentialite']);
@@ -313,6 +312,33 @@ describe('App', () => {
     expect(
       page.querySelector('header app-language-switcher a[hreflang="fr"]')?.getAttribute('href'),
     ).toBe('/fr/confidentialite');
+  });
+
+  it('highlights on a legal page what is not known yet, never inventing it', async () => {
+    const url = 'content/pages/legal.json';
+    const sections = legal.sections as { id: string; list?: { fr: string[]; en: string[] } }[];
+    const withPlaceholder = {
+      ...legal,
+      sections: sections.map((section) =>
+        section.id === 'credits' && section.list
+          ? {
+              ...section,
+              list: {
+                fr: [...section.list.fr, 'Portrait : [à compléter : crédit du portrait].'],
+                en: [...section.list.en, 'Portrait: [to be completed: portrait credit].'],
+              },
+            }
+          : section,
+      ),
+    };
+    CONTENT[url] = withPlaceholder;
+    try {
+      await open('/fr/mentions-legales');
+      expect(page.querySelectorAll('main mark').length).toBe(1);
+      expect(text('main mark')).toMatch(/^\[à compléter/);
+    } finally {
+      CONTENT[url] = legal;
+    }
   });
 
   it('shows the privacy notice until it is dismissed, and remembers the choice', async () => {
@@ -425,7 +451,7 @@ describe('App', () => {
       const tiles = [...page.querySelectorAll<HTMLElement>('.project-image')];
       const posters = tiles.filter((tile) => tile.classList.contains('poster'));
       expect(posters.length).toBe(1);
-      expect(Number(posters[0].style.getPropertyValue('--poster-ratio'))).toBeCloseTo(1152 / 1021);
+      expect(Number(posters[0].style.getPropertyValue('--poster-ratio'))).toBeCloseTo(1152 / 1022);
       for (const tile of tiles.filter((tile) => !posters.includes(tile))) {
         expect(tile.style.getPropertyValue('--poster-ratio')).toBe('');
       }

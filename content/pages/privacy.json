@@ -14,7 +14,7 @@
     "fr": "Politique de confidentialité",
     "en": "Privacy policy"
   },
-  "updated": "2026-11-17",
+  "updated": "2026-12-02",
   "intro": {
     "fr": "Ce site est une vitrine professionnelle. Il a été conçu pour collecter le moins de données possible. Cette page explique précisément ce qui se passe quand vous le consultez.",
     "en": "This website is a professional showcase. It was designed to collect as little data as possible. This page explains exactly what happens when you visit it."
@@ -124,12 +124,12 @@
       },
       "list": {
         "fr": [
-          "Fournisseur de messagerie : [à compléter : fournisseur de messagerie et pays d’hébergement].",
+          "Fournisseur de messagerie : alwaysdata (France) pour l’adresse du domaine ; les messages sont ensuite reçus dans Gmail (Google), où ils peuvent être hébergés dans l’Union européenne et aux États-Unis.",
           "Durée de conservation : les échanges sont conservés le temps nécessaire au traitement de votre demande, puis au plus trois ans après le dernier contact.",
           "Fondement : l’intérêt légitime à répondre aux demandes reçues, ou les mesures précontractuelles prises à votre demande."
         ],
         "en": [
-          "Email provider: [to be completed: email provider and hosting country].",
+          "Email provider: alwaysdata (France) for the domain’s address; messages are then received in Gmail (Google), where they may be stored in the European Union and the United States.",
           "Retention period: correspondence is kept for as long as needed to handle your request, and for no more than three years after the last contact.",
           "Legal basis: the legitimate interest in answering the requests received, or steps taken at your request before entering into a contract."
         ]

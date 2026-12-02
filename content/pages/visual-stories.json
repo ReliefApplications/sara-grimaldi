@@ -182,10 +182,10 @@
         "en": "About 30 screenings in partnership with the Établissement français du sang, and an honourable mention at the Sport Movies & TV festival."
       },
       "image": {
-        "_source": "Source: the film's poster, sent by Sara (2026-11-28, 1600 × 1418 JPEG). Shown whole (fit poster, design system 7.1) so the festival laurels and the IRIS logo are never cropped.",
+        "_source": "Source: the film's poster without its title block, sent by Sara (2026-12-02, 2000 × 1774 WebP; replaces the 1600 × 1418 JPEG of 2026-11-28, same composition). Shown whole (fit poster, design system 7.1) so the festival laurels and the IRIS logo are never cropped.",
         "src": "images/visual-stories/immunity-poster.webp",
         "width": 1152,
-        "height": 1021,
+        "height": 1022,
         "fit": "poster",
         "alt": {
           "fr": "Affiche du film Immunity : un cycliste casqué, vu de dos, arrêté au bord d’un canal. En bas à gauche, les lauriers de ses sélections et prix en festival ; en bas à droite, le logo de l’association IRIS, qui a soutenu le film.",
@@ -210,13 +210,12 @@
         "en": "Direction: Sara Grimaldi"
       },
       "challenge": {
-        "show": false,
-        "fr": "[à compléter : ce que Leroy Merlin voulait atteindre, en une phrase]",
-        "en": "[to be completed: what Leroy Merlin wanted to achieve, in one sentence]"
+        "fr": "Faire connaître les engagements sociaux et durables de Leroy Merlin à travers une histoire humaine.",
+        "en": "Show Leroy Merlin’s social and sustainable commitments through a human story."
       },
       "done": {
-        "fr": "Un documentaire tourné en prison en Italie : autour d’un atelier de peinture, des détenues retrouvent un lien avec la nature.",
-        "en": "A documentary shot in a prison in Italy: through a painting workshop, women inmates rediscover a connection with nature."
+        "fr": "Un documentaire tourné dans une prison innovante pour femmes avec enfants, et dans un bois de peupliers, l’autre versant du projet.",
+        "en": "A documentary shot in an innovative prison for women with children, and in a poplar grove, the other side of the project."
       },
       "result": {
         "fr": "Présenté en événement spécial au festival Cinemambiente de Turin en 2013, puis sélectionné dans quatre festivals.",
@@ -263,7 +262,7 @@
         "en": "Broadcast on TP+."
       },
       "image": {
-        "_source": "Source: a frame of the report with the TP+ logo, sent by Sara (2026-11-28, 1600 × 900 JPEG). Already 16:9, so the card shows it uncropped. The player is not named: we do not know who he is.",
+        "_source": "Source: a frame of the report with the TP+ logo, sent by Sara (2026-12-02, 1920 × 1080 JPEG; same frame as the 1600 × 900 of 2026-11-28). Already 16:9, so the card shows it uncropped. The player is not named: we do not know who he is.",
         "src": "images/visual-stories/tp-plus-rugby.webp",
         "width": 1600,
         "height": 900,
@@ -283,8 +282,8 @@
     },
     {
       "category": {
-        "fr": "Brand Content",
-        "en": "Brand Content"
+        "fr": "Marque et récit",
+        "en": "Brand and narrative"
       },
       "title": {
         "fr": "Woodkid pour Adobe MAX",
@@ -311,7 +310,7 @@
         "en": "Shown at Adobe MAX, with a shorter version shared on Adobe’s channels."
       },
       "image": {
-        "_source": "Source: a frame of the film, sent by Sara (2026-11-30, 1600 × 900 JPEG). Already 16:9, so the card shows it uncropped.",
+        "_source": "Source: a frame of the film, sent by Sara (2026-12-02, 1920 × 1080 JPEG; same frame as the 1600 × 900 of 2026-11-30). Already 16:9, so the card shows it uncropped.",
         "src": "images/visual-stories/woodkid-adobe-max.webp",
         "width": 1600,
         "height": 900,
