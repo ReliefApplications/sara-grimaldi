@@ -70,7 +70,7 @@
             [class.poster]="image.fit === 'poster'"
             [style.--poster-ratio]="project.posterRatio"
           >
-            <app-content-image [image]="image" [sizes]="sizes.full" />
+            <app-content-image [image]="image" [sizes]="project.imageSizes" />
           </div>
         }
         <p class="t-label t-muted category">{{ project.category }}</p>

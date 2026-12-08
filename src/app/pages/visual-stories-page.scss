@@ -140,16 +140,15 @@
   aspect-ratio: 16 / 9;
   margin-bottom: var(--space-5);
 
-  // A poster below md: the tile takes the poster's proportions, at most 4:5,
-  // and the poster fills it (7.2b). From md: the 16:9 ink tile (7.1).
+  // A poster fills its tile at every breakpoint (7.2b). Below md the tile
+  // takes the poster's proportions, at most 4:5; from md it is the 16:9 ink
+  // band of its neighbours, and the poster takes its full height (2.9).
   &.poster {
     --poster-size: 100%;
 
     aspect-ratio: var(--poster-ratio, 16 / 9);
 
     @include md {
-      --poster-size: 84%;
-
       aspect-ratio: 16 / 9;
     }
   }

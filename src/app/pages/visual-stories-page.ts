@@ -25,6 +25,24 @@ export function posterRatio(image?: Pick<ImageRef, 'fit' | 'width' | 'height'>):
 }
 
 /**
+ * `sizes` of a project image (design system 7.2b). From md a `poster` fills
+ * the height of the 16:9 band, so it is `f = min(9/16 × width/height, 1)` of
+ * the container wide; below md it is full width. Any other image: `full`.
+ */
+export function projectImageSizes(image?: Pick<ImageRef, 'fit' | 'width' | 'height'>): string {
+  if (image?.fit !== 'poster' || !image.width || !image.height) {
+    return IMAGE_SIZES.full;
+  }
+  const f = Math.round(Math.min(0.5625 * (image.width / image.height), 1) * 10000) / 10000;
+  return (
+    `(min-width: 90rem) ${Math.round(1360 * f)}px, ` +
+    `(min-width: 80rem) calc((100vw - 80px) * ${f}), ` +
+    `(min-width: 48rem) calc((100vw - 64px) * ${f}), ` +
+    'calc(100vw - 40px)'
+  );
+}
+
+/**
  * Visual Stories: Sara's collective. Order from Sara's brief: hero, intro, three
  * offers, selected work, trusted by, team, contact; one button repeated.
  */
@@ -66,6 +84,7 @@ export class VisualStoriesPage {
     return page.work.map((project) => ({
       ...project,
       posterRatio: posterRatio(project.image),
+      imageSizes: projectImageSizes(project.image),
       rows: [
         { label: labels.challenge, value: project.challenge },
         { label: labels.done, value: project.done },

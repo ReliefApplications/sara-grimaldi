@@ -1,6 +1,6 @@
 # Design system: Sara Grimaldi website
 
-Version 2.8, 2026-11-28. Owner: designer. Replaces every 1.x version: the
+Version 2.9, 2026-12-08. Owner: designer. Replaces every 1.x version: the
 look is new, the structure (routes, content, legal, accessibility) is kept.
 This file is the single source of truth for the build. If something is not
 specified here, ask the designer rather than guessing.
@@ -323,7 +323,7 @@ image declares how it is shown (`fit`):
 | `fit` | For | How |
 |---|---|---|
 | `cover` | Clean frames; images whose printed title can be cropped away | Fills its tile, `object-fit: cover`, `object-position` from the image's `focus` value (default `50% 50%`) |
-| `poster` | Posters and any image with a title printed across it | The tile is an ink field. The whole image is shown uncropped, centred, `object-fit: contain`, at 84% of the tile height (max 84% width), like a poster in a lightbox. Exception (2.7): Visual Stories project images below md, see 7.2b |
+| `poster` | Posters and any image with a title printed across it | The tile is an ink field. The whole image is shown uncropped, centred, `object-fit: contain`, at 84% of the tile height (max 84% width), like a poster in a lightbox. Exception: Visual Stories project images, at every breakpoint (below md since 2.7, from md since 2.9), see 7.2b |
 
 A poster is never cropped into a fake still. A `cover` crop must not cut
 through printed lettering: either the lettering is entirely outside the crop
@@ -332,13 +332,14 @@ or the image is `poster`.
 7.2 **Tile ratios.** Home lead film 16:9 (4:3 at base). Home secondary films
 4:3. Films index 16:9. Film page lead 16:9. Gallery 16:9. Portrait of Sara
 4:5. Visual Stories: hero fills its box (10.8), offers 4:5, projects 16:9
-(`poster` projects below md: 7.2b). Open Graph 1200 × 630.
+(`poster` projects: 7.2b, poster's own ratio below md, poster at full tile
+height from md). Open Graph 1200 × 630.
 
-7.2b **Poster in a Visual Stories project, below md (2.7).** A 16:9 tile
-at 360 px is 320 × 180, so a near-square poster at 84% of its height is
-171 × 151 px and its small print (festival laurels, partner logos) is
-unreadable. Rule, for a project image with `fit: poster`, below 768 px
-only:
+7.2b **Poster in a Visual Stories project (below md: 2.7; from md: 2.9).**
+A 16:9 tile at 360 px is 320 × 180, so a near-square poster at 84% of its
+height is 171 × 151 px and its small print (festival laurels, partner
+logos) is unreadable. Rule, for a project image with `fit: poster`, below
+768 px:
 
 - The tile takes the poster's own proportions: `aspect-ratio: {width} /
   {height}` from content, but never taller than 4:5 (ratio =
@@ -350,18 +351,67 @@ only:
   at the full 4:5 height, ink showing left and right.
 - Tile width: the full container (unchanged). Ink placeholder while
   loading (7.4), so the reserved box is the final box (no layout shift).
-- From md (768 and above): unchanged, 16:9 ink tile, poster at 84% height.
 
-| Viewport | Tile | Poster shown (Immunity, 1600 × 1418) |
-|---|---|---|
-| 360 | 320 × 284 (the poster's ratio, 1.128) | 320 × 284, 3.5 times the area of the 171 × 151 of 2.6 |
-| 768 | 704 × 396 (16:9) | 375 × 333 (84% height) |
-| 1280 | 1200 × 675 (16:9) | 640 × 567 (84% height) |
+**From md (768 and above), revised 2.9.** Sara (2026-12): the Immunity
+poster "reste trop petite" on desktop, "ça marche très bien sur
+téléphone". The cause is layout, not pixels: at 84% of a 16:9 tile it is
+639 × 567 at 1280, floating in a 1200 × 675 ink field next to full-bleed
+16:9 frames. Decision: **the poster fills the full height of the same
+16:9 ink band as its neighbours**, so every project image on the page is
+exactly the same height and the poster touches the band's top and bottom
+edges. Chosen over the alternatives: a tile at the poster's own ratio
+would be 1200 × 1065 at 1280 (taller than the screen) and needs a cap that
+lands at this same height anyway; a two-column layout gives a smaller
+poster (about 690 × 612 in 7 of 12 columns) and breaks the identical
+project rhythm (10.8 item 3).
 
-Not cropped at any width: the laurels bottom left and the IRIS logo bottom
-right stay whole. The `sizes` attribute is unchanged (the image is as wide
-as the container below md). This applies to Visual Stories projects only;
-other `poster` tiles keep 7.1.
+- Tile: unchanged, `aspect-ratio: 16 / 9`, full container width, ink
+  background (`--color-ink`), ink placeholder while loading. Its height
+  is the cap: `container width × 9 / 16` (675 px at 1280, 765 px at 1440
+  and wider). Nothing on the page gets taller than the other projects.
+- Poster: `--poster-size: 100%` at every breakpoint (the md override to
+  84% is removed), i.e. `height: 100%; max-width: 100%; width: auto;
+  object-fit: contain`, centred. Ink shows only left and right (220 px
+  each side at 1280). A poster wider than 16:9 is limited by
+  `max-width: 100%` instead and gets ink above and below. Never cropped.
+- Breakpoint: the switch stays at md (`(min-width: 48rem)`). The jump at
+  768 (727 × 645 at 767 px, 20 px margins; 447 × 396 at 768 px) is accepted: from md the
+  poster follows the band height of its neighbours.
+- `sizes` (the poster is narrower than the container from md): computed
+  in the component from the content `width / height` ratio `r`, with
+  `f = min(0.5625 × r, 1)` rounded to 4 decimals:
+  `(min-width: 90rem) {round(1360 × f)}px, (min-width: 80rem)
+  calc((100vw - 80px) * {f}), (min-width: 48rem) calc((100vw - 64px) *
+  {f}), calc(100vw - 40px)`. For Immunity (r = 1600 / 1419 = 1.1276,
+  f = 0.6342): `(min-width: 90rem) 863px, (min-width: 80rem)
+  calc((100vw - 80px) * 0.6342), (min-width: 48rem) calc((100vw - 64px) *
+  0.6342), calc(100vw - 40px)`. With the current content (1152 × 1022,
+  r = 1.1272) the same formula gives f = 0.6341 and 862px; the values
+  follow the content, nothing is hard-coded. Non-poster projects keep
+  `full`.
+- Export: a **1600 px** file is **to be added when the 2000 × 1774
+  original is supplied again** (it is currently unavailable). Until then
+  the 1152 file is used as is (content stays `"width": 1152, "height":
+  1022`, default widths), never upscaled. When the original returns:
+  content `"width": 1600, "height": 1419, "widths": [480, 768, 1152,
+  1600]`, the same top width as the TP+ and Woodkid images. 2000 is not
+  needed: at 1440 and wider the poster is 863 CSS px, so 1600 gives 1.85
+  device pixels per CSS pixel on a 2x screen, already sharper than the
+  neighbours (1360 CSS px from a 1600 file). Same WebP quality as 7.4.
+
+| Viewport | Tile | Poster shown (Immunity, 1600 × 1419, ratio 1.1276) | Neighbour (16:9) | 2.8 poster |
+|---|---|---|---|---|
+| 360 | 320 × 284 (the poster's ratio) | 320 × 284 | 320 × 180 | 320 × 284 |
+| 768 | 704 × 396 (16:9) | 447 × 396 (100% height) | 704 × 396 | 375 × 333 |
+| 1024 | 960 × 540 | 609 × 540 | 960 × 540 | 511 × 454 |
+| 1280 | 1200 × 675 | 761 × 675 | 1200 × 675 | 639 × 567 |
+| 1440 and wider | 1360 × 765 | 863 × 765 | 1360 × 765 | 725 × 643 |
+
+At 1280 the poster has 1.42 times the area of 2.8 and the same height as
+the frames around it. The laurels bottom left and the IRIS logo bottom
+right stay whole at every width. This applies to any `fit: poster` image
+in a Visual Stories project, and only there: the home page, the films
+index and the film pages keep 7.1 (84% in an ink tile), unchanged.
 
 7.3 **Hero image.** The poster frame of Sara's showreel video: a dancer in a
 pale dress against black, 1920 × 1080, `fit: cover`, `focus: 55% 30%` at
@@ -1505,8 +1555,9 @@ the sections, and the page's contact section (6); then the footer
    - 2 px ink rule on top; padding 48 px top and bottom; items 12 px apart
      unless stated.
    - Image (optional) 16:9, full container width, `cover` or `poster`
-     from content, lazy; 24 px under it. A `poster` image below md takes
-     its own proportions (7.2b).
+     from content, lazy; 24 px under it. A `poster` image takes its own
+     proportions below md and fills the full height of the 16:9 ink band
+     from md, with its own `sizes` (7.2b).
    - Category in `label`, muted. Title in `display` (`h3`), max width 24ch,
      with its `lang`. Meta in `label`, muted, items separated by record
      dots (6.3). Credits in `small`, 24 px under them.
@@ -1853,6 +1904,14 @@ panel animation is CSS (8.17).
 4. Press, About, Contact, legal pages, 404, privacy notice restyle.
 
 ## Change log
+
+- 2.9 (2026-12-08), Sara's feedback that the Immunity poster is too small
+  on desktop: from md, a `poster` image in a Visual Stories project fills
+  the full height of its 16:9 ink band (was 84%), so it is as tall as the
+  other project images; its own `sizes`; a 1600 px export for Immunity
+  is to be added when the original is supplied again (until then the
+  1152 file is used, never upscaled). Below md unchanged; other pages' posters unchanged (7.1, 7.2,
+  7.2b, 10.8 item 3).
 
 - 2.8 (2026-11-28), Sara's feedback on the live intro and the QA review:
   intro runs the full container width with less padding (48 / 64 / 96 px

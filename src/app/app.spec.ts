@@ -24,7 +24,8 @@ import fixtureNothing from '../../tools/fixtures/press/test-nothing-to-read.json
 import fixturePodcast from '../../tools/fixtures/press/test-podcast.json';
 import { App } from './app';
 import { routes } from './core/site-routes';
-import { posterRatio } from './pages/visual-stories-page';
+import { posterRatio, projectImageSizes } from './pages/visual-stories-page';
+import { IMAGE_SIZES } from './shared/content-image';
 
 /** The real files of /content, so the tests also check their shape. */
 const CONTENT: Record<string, object> = {
@@ -444,6 +445,29 @@ describe('App', () => {
         expect(heading?.textContent?.trim()).toBe('Il bosco incantato');
         expect(heading?.getAttribute('lang')).toBe('it');
       });
+    });
+
+    it('gives a poster project image sizes for the full band height from md (7.2b)', async () => {
+      await open('/fr/visual-stories');
+      const images = [...page.querySelectorAll<HTMLImageElement>('.project-image img')];
+      const posters = images.filter((img) => img.closest('.poster'));
+      expect(posters.length).toBe(1);
+      const poster = visualStories.work.find((item) => item.image?.fit === 'poster')!.image!;
+      expect(posters[0].getAttribute('sizes')).toBe(
+        projectImageSizes({ fit: 'poster', width: poster.width, height: poster.height }),
+      );
+      expect(posters[0].getAttribute('sizes')).toMatch(/^\(min-width: 90rem\) \d+px, /);
+      for (const img of images.filter((img) => !posters.includes(img))) {
+        expect(img.getAttribute('sizes')).toBe(IMAGE_SIZES.full);
+      }
+      expect(projectImageSizes({ fit: 'poster', width: 1600, height: 1419 })).toBe(
+        '(min-width: 90rem) 863px, (min-width: 80rem) calc((100vw - 80px) * 0.6342), ' +
+          '(min-width: 48rem) calc((100vw - 64px) * 0.6342), calc(100vw - 40px)',
+      );
+      // A poster wider than 16:9 is limited by the width: the full container.
+      expect(projectImageSizes({ fit: 'poster', width: 2000, height: 1000 })).toContain('1360px');
+      expect(projectImageSizes({ fit: 'cover', width: 1600, height: 900 })).toBe(IMAGE_SIZES.full);
+      expect(projectImageSizes(undefined)).toBe(IMAGE_SIZES.full);
     });
 
     it('gives a poster project tile the poster’s ratio, never taller than 4:5', async () => {

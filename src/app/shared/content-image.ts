@@ -100,17 +100,18 @@ const PORTRAIT_MEDIA = '(orientation: portrait)';
       }
     }
 
-    // One definite cell, so the image's 84% height resolves against the
-    // tile (with an auto row it falls back to the image's own size and the
-    // bottom of the poster is clipped).
+    // One definite cell, so the image's percentage height (--poster-size)
+    // resolves against the tile (with an auto row it falls back to the
+    // image's own size and the bottom of the poster is clipped).
     :host(.poster) {
       display: grid;
       grid-template: 100% / 100%;
       place-items: center;
       background: var(--color-ink);
 
-      // 84% of the tile (7.1). A tile shaped like its poster sets both to
-      // 100% (Visual Stories below md, 7.2b).
+      // 84% of the tile by default (7.1). Visual Stories project images set
+      // --poster-size to 100% at every breakpoint: the poster fills a tile
+      // of its own shape below md and the 16:9 band's height from md (7.2b, 2.9).
       img {
         width: auto;
         max-width: var(--poster-size, 84%);
