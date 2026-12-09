@@ -16,8 +16,12 @@
     "en": "Featured in Le Monde, Elle, la Repubblica, France TV and Femina"
   },
   "watch": {
-    "_note": "The film is on YouTube but its address is not known yet. To link it, set \"mode\" to \"full\" and add \"externalLabel\" and \"externalUrl\".",
-    "mode": "none"
+    "mode": "full",
+    "externalLabel": {
+      "fr": "Voir le film",
+      "en": "Watch the film"
+    },
+    "externalUrl": "https://youtu.be/8LmupjsWBsQ"
   },
   "still": {
     "_source": "Source: poster frame of “Endométriose : parlons-en / Real Disease True Hope” on Sara's Vimeo channel (video 119327225). Placeholder: Sara can replace or veto it.",

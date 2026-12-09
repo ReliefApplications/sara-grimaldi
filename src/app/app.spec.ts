@@ -240,6 +240,30 @@ describe('App', () => {
     expect(switcher?.querySelector('a[hreflang="en"]')?.hasAttribute('aria-label')).toBe(false);
   });
 
+  it('links a film page to its video in a new window, or offers it on request', async () => {
+    const watched = films.filter((film) => film.published && film.watch.mode !== 'none');
+    expect(watched.map((film) => film.slug)).toEqual(
+      expect.arrayContaining(['il-bosco-incantato', 'endometriose-parlons-en']),
+    );
+    for (const film of watched) {
+      for (const lang of ['fr', 'en'] as const) {
+        await open(`/${lang}/films/${film.slug}`);
+        const link = page.querySelector<HTMLAnchorElement>('.aside a.watch');
+        expect(link?.getAttribute('href')).toBe(film.watch.externalUrl);
+        expect(link?.getAttribute('target')).toBe('_blank');
+        expect(link?.getAttribute('rel')).toBe('noopener noreferrer');
+        expect(link?.textContent).toContain(film.watch.externalLabel![lang]);
+        expect(link?.querySelector('.visually-hidden')?.textContent).toBe(site.ui.newWindow[lang]);
+        expect(page.querySelector('.aside .request')).toBeNull();
+        expect(page.querySelector('iframe')).toBeNull();
+      }
+    }
+    const onRequest = films.find((film) => film.published && film.watch.mode === 'none')!;
+    await open(`/fr/films/${onRequest.slug}`);
+    expect(page.querySelector('.aside a.watch')).toBeNull();
+    expect(page.querySelector('.aside .request a')?.getAttribute('href')).toBe('/fr/contact');
+  });
+
   it('shows the not-found page for unknown URLs and unpublished films', async () => {
     await open('/en/nope');
     expect(text('h1')).toBe('404');

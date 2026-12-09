@@ -32,7 +32,12 @@
     }
   },
   "watch": {
-    "mode": "none"
+    "mode": "full",
+    "externalLabel": {
+      "fr": "Voir le film",
+      "en": "Watch the film"
+    },
+    "externalUrl": "https://vimeo.com/79867294"
   },
   "still": {
     "_source": "Source: poster frame of “THE ENCHANTED FOREST (IL BOSCO INCANTATO)” on Sara's Vimeo channel (video 79867294). Placeholder: Sara can replace or veto it.",

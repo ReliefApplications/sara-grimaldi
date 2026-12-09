@@ -14,7 +14,7 @@
     "fr": "Politique de confidentialité",
     "en": "Privacy policy"
   },
-  "updated": "2026-12-02",
+  "updated": "2026-12-09",
   "intro": {
     "fr": "Ce site est une vitrine professionnelle. Il a été conçu pour collecter le moins de données possible. Cette page explique précisément ce qui se passe quand vous le consultez.",
     "en": "This website is a professional showcase. It was designed to collect as little data as possible. This page explains exactly what happens when you visit it."
@@ -196,10 +196,10 @@
       },
       "paragraphs": {
         "fr": [
-          "Ce site contient des liens vers d’autres sites : Instagram, Vimeo, OpenDDB, GitHub et la CNIL. Tant que vous ne cliquez pas sur ces liens, aucune donnée n’est transmise à ces sites. Si vous les suivez, leurs propres politiques de confidentialité s’appliquent."
+          "Ce site contient des liens vers d’autres sites : Instagram, Vimeo, YouTube, OpenDDB, GitHub et la CNIL. Tant que vous ne cliquez pas sur ces liens, aucune donnée n’est transmise à ces sites. Si vous les suivez, leurs propres politiques de confidentialité s’appliquent."
         ],
         "en": [
-          "This website links to other sites: Instagram, Vimeo, OpenDDB, GitHub and the CNIL. As long as you do not click these links, no data is sent to those sites. If you follow them, their own privacy policies apply."
+          "This website links to other sites: Instagram, Vimeo, YouTube, OpenDDB, GitHub and the CNIL. As long as you do not click these links, no data is sent to those sites. If you follow them, their own privacy policies apply."
         ]
       }
     },
