@@ -33,15 +33,15 @@
     ]
   },
   "portrait": {
-    "_source": "Source: saragrimaldi.com (the About page of her current site). Placeholder: Sara can replace or veto it. Cropped from 2:3 to 4:5.",
-    "src": "images/sara-grimaldi.webp",
+    "_source": "Source: photo sent by Sara (2026-12-13, 1331 × 2000 JPEG). Cropped from 2:3 to 4:5 (1328 × 1660, from 112 px below the top) so the tile shows it whole: head to hands in pockets. Photographer to be credited in pages/legal.json once Sara gives the name.",
+    "src": "images/sara-grimaldi-portrait.webp",
     "width": 1000,
     "height": 1250,
     "widths": [480, 768, 1000],
-    "focus": "50% 30%",
+    "focus": "50% 25%",
     "alt": {
-      "fr": "Portrait de Sara Grimaldi, cheveux bruns mi-longs, sur fond sombre.",
-      "en": "Portrait of Sara Grimaldi, with shoulder-length dark hair, against a dark background."
+      "fr": "Portrait de Sara Grimaldi, cheveux bruns mi-longs, en débardeur noir, les mains dans les poches, au bord de l’eau à la tombée du jour.",
+      "en": "Portrait of Sara Grimaldi, with shoulder-length dark hair, in a black top, hands in her pockets, by the water at dusk."
     }
   },
   "careerHeading": {

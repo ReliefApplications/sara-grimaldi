@@ -14,7 +14,7 @@
     "fr": "Mentions légales",
     "en": "Legal notice"
   },
-  "updated": "2026-12-02",
+  "updated": "2026-12-13",
   "sections": [
     {
       "id": "editeur",
@@ -119,6 +119,7 @@
     },
     {
       "id": "credits",
+      "_note": "The portrait on the About page was replaced on 2026-12-13 by a photo whose photographer is not known yet. Add the line back once Sara gives the name, after the images line: FR \"Portrait : {name}.\", EN \"Portrait: {name}.\"",
       "heading": {
         "fr": "Crédits",
         "en": "Credits"
@@ -126,14 +127,12 @@
       "list": {
         "fr": [
           "Images extraites des films de Sara Grimaldi, © Sara Grimaldi et leurs ayants droit respectifs.",
-          "Portrait : Matteo Pellegrinuzzi.",
           "Les logos et marques cités appartiennent à leurs titulaires respectifs.",
           "Site conçu et réalisé par Relief Applications.",
           "Typographies : Archivo et Fraunces, distribuées sous licence SIL Open Font License 1.1."
         ],
         "en": [
           "Images taken from the films of Sara Grimaldi, © Sara Grimaldi and their respective rights holders.",
-          "Portrait: Matteo Pellegrinuzzi.",
           "The logos and trademarks shown belong to their respective owners.",
           "Site designed and built by Relief Applications.",
           "Typefaces: Archivo and Fraunces, distributed under the SIL Open Font License 1.1."

@@ -316,7 +316,7 @@ describe('App', () => {
     expect(head('meta[name="robots"]', 'content')).toBe('noindex');
     expect(page.querySelector('#editeur + ul')?.textContent).toContain('Relief Applications');
     expect(page.querySelector('#editeur + ul')?.textContent).toContain('RCS Toulouse 804 995 207');
-    expect(text('.updated')).toContain('2 décembre 2026');
+    expect(text('.updated')).toContain('13 décembre 2026');
     // Every placeholder has been filled in.
     expect(page.querySelectorAll('main mark').length).toBe(0);
     expect(
