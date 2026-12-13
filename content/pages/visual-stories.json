@@ -95,13 +95,15 @@
         "en": "Images that support a cause."
       },
       "image": {
-        "_source": "Second still of Il bosco incantato (see films/il-bosco-incantato.json).",
-        "src": "images/films/il-bosco-incantato-2.webp",
-        "width": 1920,
-        "height": 1080,
+        "_source": "Source: a frame of the France 3 report on Immunity, chosen and sent by Sara (2026-12-13, 765 × 1080 JPEG). Sara confirmed she may use the frame (to the lead, 2026-12-13). Cropped to 764 × 955 (4:5, from 6 px below the top) to leave out the thin black line at the top and the burned-in caption band at the bottom; the bottom of the front wheel was already hidden by that caption. The only legible number plate (the dark Mini, 66 × 24 px at 164, 572 in the crop) is blurred. Exported at 480 and 764 only: the source is not upscaled.",
+        "src": "images/visual-stories/impact-ferry.webp",
+        "width": 764,
+        "height": 955,
+        "widths": [480, 764],
+        "focus": "70% 75%",
         "alt": {
-          "fr": "Un arbre aux branches nues vu d’en bas, sur fond de ciel bleu.",
-          "en": "A bare-branched tree seen from below against a blue sky."
+          "fr": "Deux cyclistes vus de dos roulent vers l’embarquement d’un ferry, à côté d’une file de voitures.",
+          "en": "Two cyclists seen from behind ride towards a ferry check-in, beside a queue of cars."
         }
       }
     },
