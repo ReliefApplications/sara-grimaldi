@@ -8,7 +8,7 @@
 The site is a portfolio for one director: a few pages, a list of films and
 press items, no accounts, no forms, no data to store. It must be fast, well
 indexed and shared well on social networks, cheap to host, and easy to move
-to a custom domain. The project brief (`CLAUDE.md`) asks for the latest
+to a custom domain. The project brief (`AGENTS.md`) asks for the latest
 Angular with standalone components, no backend, and GitHub Pages deployed
 by GitHub Actions.
 

@@ -59,7 +59,7 @@ canonical and sharing links). The output is `dist/sara-grimaldi/browser`.
 
 ## Who owns what
 
-From [CLAUDE.md](CLAUDE.md):
+From [AGENTS.md](AGENTS.md):
 
 | Area                                                      | Owner                            |
 | --------------------------------------------------------- | -------------------------------- |
