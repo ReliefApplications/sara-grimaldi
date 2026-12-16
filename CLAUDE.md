@@ -1,5 +1,12 @@
 # Sara Grimaldi website
 
+@AGENTS.md
+
+## Commands
+- `npm ci` · `npm start` · `npm run typecheck` · `npm test -- --watch=false`
+- `npm run format:check` · `SITE_URL=http://localhost:4300 npm run build`
+- More: [ARCHITECTURE.md](ARCHITECTURE.md), [CONTRIBUTING.md](CONTRIBUTING.md)
+
 ## Project facts
 - Client: Sara Grimaldi, director / producer (réalisatrice). Confirm her
   exact title and positioning from her current site.
