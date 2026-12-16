@@ -99,7 +99,8 @@ runner for the tools (`tools/*.test.mjs`).
 
 ## Deployment
 
-`.github/workflows/deploy.yml` runs on push to `main` (and manually):
+`.github/workflows/deploy.yml` runs on push to `main` (and manually); on pull
+requests it runs the same checks and build but does not deploy. On `main`:
 `npm ci`, type check, format check, tests, then
 `actions/configure-pages` gives the published address; the build gets it as
 `--base-href` (path) and `SITE_URL` (full address), so neither the GitHub

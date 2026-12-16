@@ -3,15 +3,20 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # Pull requests (including Dependabot's) are tested and built, never deployed.
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 # Each job below asks only for what it needs.
 permissions:
   contents: read
 
+# Deployments queue one after the other; a pull request only cancels its own
+# older runs.
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.ref) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -33,23 +38,27 @@ jobs:
       # GitHub Pages reports where the site is published. base_path is
       # "/<repo-name>" for a project page and empty for a custom domain, so
       # neither the base href nor the public address is written in the code.
+      # A pull request is built for the custom domain without asking.
       - id: pages
+        if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v6
       # The build also runs tools/check-dist.mjs and fails if anything private
       # or incomplete would be published.
       - run: npm run build -- --base-href "$BASE_PATH/"
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
-          SITE_URL: ${{ steps.pages.outputs.base_url }}
+          SITE_URL: ${{ steps.pages.outputs.base_url || 'https://saragrimaldi.com' }}
           # "false" since the launch: search engines may list the site.
           # "true" would keep the whole site out of them (noindex on every
           # page).
           SITE_NOINDEX: 'false'
-      - uses: actions/upload-pages-artifact@v5
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist/sara-grimaldi/browser
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     permissions:

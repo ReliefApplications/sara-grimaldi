@@ -4,7 +4,7 @@
 
 ## Checklist
 
-<!-- No CI runs on pull requests: run these locally before asking for a review. -->
+<!-- CI runs the first four on this pull request; the others are checked by hand. -->
 
 - [ ] `npm run typecheck` passes
 - [ ] `npm test -- --watch=false` passes

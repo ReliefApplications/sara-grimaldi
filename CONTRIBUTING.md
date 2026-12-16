@@ -40,13 +40,16 @@ canonical and sharing links). The output is `dist/sara-grimaldi/browser`.
 ## Branches and commits
 
 - `main` is deployed automatically on every push (and can be redeployed by
-  hand: Actions → Deploy to GitHub Pages → Run workflow). The workflow does
-  not run on pull requests.
+  hand: Actions → Deploy to GitHub Pages → Run workflow).
+- Pull requests to `main` (including Dependabot's) run the same checks and
+  build, without deploying. Merge only when that run is green.
 - Small changes go straight to `main`, after running the checks below
   locally (`.claude/skills/pre-push-check/SKILL.md`). A pull request from a
-  short-lived branch is optional, for changes that need a review; its
-  checklist (`.github/pull_request_template.md`) is run by hand, since no CI
-  runs on pull requests.
+  short-lived branch is optional, for changes that need a review.
+- Dependabot opens grouped update pull requests once a month
+  (`.github/dependabot.yml`). TypeScript only gets patch updates there: it
+  moves with Angular (`ng update`), which supports one TypeScript minor at a
+  time.
 - Commit subjects are short, in English, in the imperative or descriptive
   style, prefixed by the area they touch, as in the history:
   - `Films: watch links for Il bosco incantato and Endométriose`

@@ -238,7 +238,8 @@ built, and [AGENTS.md](AGENTS.md) for coding agents.
 
 `.github/workflows/deploy.yml` runs on every push to `main`: it installs,
 checks types and formatting, tests, builds and publishes the site to GitHub
-Pages.
+Pages. On a pull request it runs the same checks and build, without
+publishing.
 
 One-time setup in the GitHub repository: **Settings → Pages → Build and
 deployment → Source: GitHub Actions**.
