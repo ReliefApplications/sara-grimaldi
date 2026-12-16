@@ -81,7 +81,7 @@ export class CurrentRouteService {
       lang: info.lang ?? DEFAULT_LANG,
       page: info.page,
       slug: route.paramMap.get('slug') ?? undefined,
-      path: this.router.url.split(/[?#]/)[0],
+      path: this.router.url.replace(/[?#].*$/s, ''),
       fragment: this.router.parseUrl(this.router.url).fragment ?? undefined,
     };
   }

@@ -198,12 +198,22 @@ Images (`content/images/`):
 Once the change is pushed to the `main` branch on GitHub, the site is rebuilt
 and published automatically within a few minutes.
 
-## Run the site on your computer
+## Getting started: run the site on your computer
 
-You need [Node.js](https://nodejs.org) 24 or newer.
+### Setup
+
+You need [Node.js](https://nodejs.org). Version 24 is recommended (the
+version in `.nvmrc`; with nvm, `nvm use`); the `engines` field of
+`package.json` also accepts 22.22.3 or newer and 26 or newer. Then, once,
+in the project folder:
 
 ```bash
-npm install     # once
+npm ci          # installs the exact versions listed in package-lock.json
+```
+
+### Run
+
+```bash
 npm start       # then open http://localhost:4200
 ```
 
@@ -214,14 +224,21 @@ Other commands:
 
 ```bash
 npm test -- --watch=false   # run the tests once
+npm run typecheck           # check the code and templates for type errors
 npm run format              # tidy the formatting of code and content files
+npm run format:check        # check the formatting without changing files
 SITE_URL=http://localhost:4300 npm run build   # production build in dist/sara-grimaldi/browser
 ```
+
+Developers: see [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow and the
+definition of done, [ARCHITECTURE.md](ARCHITECTURE.md) for how the site is
+built, and [AGENTS.md](AGENTS.md) for coding agents.
 
 ## How deployment works
 
 `.github/workflows/deploy.yml` runs on every push to `main`: it installs,
-tests, builds and publishes the site to GitHub Pages.
+checks types and formatting, tests, builds and publishes the site to GitHub
+Pages.
 
 One-time setup in the GitHub repository: **Settings → Pages → Build and
 deployment → Source: GitHub Actions**.
@@ -295,7 +312,8 @@ SITE_URL=https://saragrimaldi.com SITE_NOINDEX=false npm run build -- --base-hre
 
 ## For developers
 
-- Angular 22, standalone components, strict TypeScript, SCSS. The only
+- Angular 22, standalone components, strict TypeScript (`strict`,
+  `noUncheckedIndexedAccess` and `strictTemplates` in `tsconfig.json`), SCSS. The only
   additions to the CLI scaffold are `@angular/ssr` and its peer
   `@angular/platform-server`, used at build time only for prerendering
   (`outputMode: "static"`, no server entry).

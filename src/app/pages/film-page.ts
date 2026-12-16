@@ -86,9 +86,8 @@ export class FilmPage {
     if (index < 0 || films.length < 2) {
       return undefined;
     }
-    return {
-      previous: films[(index - 1 + films.length) % films.length],
-      next: films[(index + 1) % films.length],
-    };
+    const previous = films[(index - 1 + films.length) % films.length];
+    const next = films[(index + 1) % films.length];
+    return previous && next ? { previous, next } : undefined;
   });
 }

@@ -18,12 +18,12 @@
       </section>
 
       <div class="groups">
-        @if (page.phone?.number && page.phone?.display) {
+        @if (page.phone?.number && page.phone.display) {
           <section aria-labelledby="phone-label">
             <h2 class="section-label t-label" id="phone-label">{{ page.labels.phone }}</h2>
             <p class="t-title">
-              <a class="plain-link t-tabular" [href]="'tel:' + page.phone?.number"
-                ><span class="value">{{ page.phone?.display }}</span></a
+              <a class="plain-link t-tabular" [href]="'tel:' + page.phone.number"
+                ><span class="value">{{ page.phone.display }}</span></a
               >
             </p>
           </section>

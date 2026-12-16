@@ -23,9 +23,12 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      # Fails on a type error in the code or the templates (strict mode).
+      - run: npm run typecheck
+      - run: npm run format:check
       - run: npm test -- --watch=false
       # GitHub Pages reports where the site is published. base_path is
       # "/<repo-name>" for a project page and empty for a custom domain, so

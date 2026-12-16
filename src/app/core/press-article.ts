@@ -62,10 +62,11 @@ export function formatArticleDate(date: string, lang: Lang): string | undefined 
 }
 
 /** Quotation marks of each article language; others use the English ones. */
+const ENGLISH_QUOTES: [string, string] = ['“', '”'];
 const QUOTES: Record<string, [string, string]> = {
   fr: ['« ', ' »'],
   it: ['«', '»'],
-  en: ['“', '”'],
+  en: ENGLISH_QUOTES,
 };
 
 /**
@@ -73,7 +74,7 @@ const QUOTES: Record<string, [string, string]> = {
  * opening mark on the first paragraph, the closing mark on the last.
  */
 export function quoteParagraphs(paragraphs: string[], lang: string): string[] {
-  const [open, close] = QUOTES[lang] ?? QUOTES['en'];
+  const [open, close] = QUOTES[lang] ?? ENGLISH_QUOTES;
   const last = paragraphs.length - 1;
   return paragraphs.map(
     (text, index) => (index === 0 ? open : '') + text + (index === last ? close : ''),

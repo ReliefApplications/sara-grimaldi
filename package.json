@@ -8,6 +8,7 @@
     "start": "node tools/start.mjs",
     "build": "node tools/build-content.mjs --production && ng build",
     "postbuild": "node tools/spa-fallback.mjs && node tools/redirects.mjs && node tools/check-dist.mjs",
+    "typecheck": "node tools/build-content.mjs && ngc -p tsconfig.app.json --noEmit && ngc -p tsconfig.spec.json --noEmit",
     "test": "npm run content && node --test tools/build-content.test.mjs tools/redirects.test.mjs && ng test",
     "format": "prettier --write \"src/**/*.{ts,html,scss}\" \"content/**/*.json\"",
     "format:check": "prettier --check \"src/**/*.{ts,html,scss}\" \"content/**/*.json\""

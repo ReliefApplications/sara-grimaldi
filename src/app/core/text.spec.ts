@@ -28,7 +28,7 @@ describe('splitInline', () => {
       { text: '[à compléter\u00A0: adresse professionnelle]', kind: 'placeholder' },
       { text: '.', kind: 'text' },
     ]);
-    expect(splitInline('[to be completed: full name]')[0].kind).toBe('placeholder');
-    expect(splitInline('[see below]')[0].kind).toBe('text');
+    expect(splitInline('[to be completed: full name]')[0]?.kind).toBe('placeholder');
+    expect(splitInline('[see below]')[0]?.kind).toBe('text');
   });
 });

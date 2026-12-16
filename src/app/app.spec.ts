@@ -78,7 +78,7 @@ describe('App', () => {
       await fixture.whenStable();
       const pending = http.match(() => true);
       if (pending.length === 0) break;
-      pending.forEach((request) => request.flush(CONTENT[request.request.url]));
+      pending.forEach((request) => request.flush(CONTENT[request.request.url] ?? null));
     }
     await fixture.whenStable();
   }
@@ -136,7 +136,7 @@ describe('App', () => {
     const cells = [...page.querySelectorAll('app-logo-grid li')];
     // Exactly fifteen on the home page: logos first, then the names without one.
     expect(cells.length).toBe(15);
-    expect(cells[0].querySelector('img')?.getAttribute('alt')).toBe('Vogue');
+    expect(cells[0]?.querySelector('img')?.getAttribute('alt')).toBe('Vogue');
     expect(cells.slice(0, 12).every((cell) => cell.querySelector('img'))).toBe(true);
     expect(cells.slice(12).map((cell) => cell.textContent?.trim())).toEqual([
       'Barilla',
@@ -149,8 +149,8 @@ describe('App', () => {
       'Immunity',
       'Le Retour du Train',
     ]);
-    expect(tiles[0].querySelector('.number')?.textContent).toBe('01');
-    expect(tiles[1].querySelector('a')?.getAttribute('href')).toBe('/en/films/immunity');
+    expect(tiles[0]?.querySelector('.number')?.textContent).toBe('01');
+    expect(tiles[1]?.querySelector('a')?.getAttribute('href')).toBe('/en/films/immunity');
 
     // Press band: each publication once.
     const outlets = [
@@ -169,11 +169,11 @@ describe('App', () => {
     await open('/fr');
     const buttons = [...page.querySelectorAll<HTMLButtonElement>('app-band .pause')];
     expect(buttons.length).toBe(2);
-    expect(buttons[0].getAttribute('aria-label')).toBe('Mettre le défilement en pause');
-    buttons[0].click();
+    expect(buttons[0]?.getAttribute('aria-label')).toBe('Mettre le défilement en pause');
+    buttons[0]?.click();
     await fixture.whenStable();
     expect(buttons.map((button) => button.getAttribute('aria-pressed'))).toEqual(['true', 'true']);
-    expect(buttons[1].getAttribute('aria-label')).toBe('Reprendre le défilement');
+    expect(buttons[1]?.getAttribute('aria-label')).toBe('Reprendre le défilement');
     expect(page.querySelectorAll('app-band.paused').length).toBe(2);
   });
 
@@ -192,7 +192,7 @@ describe('App', () => {
       ['2024', 'France'],
       ['2019', 'Italie', 'it'],
     ]);
-    expect(page.querySelectorAll('app-press-row .meta')[3].textContent).toContain(
+    expect(page.querySelectorAll('app-press-row .meta')[3]?.textContent).toContain(
       ' – article en italien',
     );
     // Grouped by year: h1, then a heading per year, then the publications.
@@ -203,9 +203,9 @@ describe('App', () => {
     await open('/en/press');
     expect(metas()[2]).toEqual(['2024', 'France', 'fr']);
     const row = page.querySelectorAll('app-press-row')[2];
-    expect(row.querySelector('.meta')?.textContent).toContain(' – article in French');
-    expect(row.querySelector('cite')?.textContent).toBe('Immunity');
-    expect(row.querySelector('.description')?.textContent?.trim()).toBe(
+    expect(row?.querySelector('.meta')?.textContent).toContain(' – article in French');
+    expect(row?.querySelector('cite')?.textContent).toBe('Immunity');
+    expect(row?.querySelector('.description')?.textContent?.trim()).toBe(
       'Article about the documentary Immunity',
     );
   });
@@ -477,10 +477,10 @@ describe('App', () => {
       const posters = images.filter((img) => img.closest('.poster'));
       expect(posters.length).toBe(1);
       const poster = visualStories.work.find((item) => item.image?.fit === 'poster')!.image!;
-      expect(posters[0].getAttribute('sizes')).toBe(
+      expect(posters[0]?.getAttribute('sizes')).toBe(
         projectImageSizes({ fit: 'poster', width: poster.width, height: poster.height }),
       );
-      expect(posters[0].getAttribute('sizes')).toMatch(/^\(min-width: 90rem\) \d+px, /);
+      expect(posters[0]?.getAttribute('sizes')).toMatch(/^\(min-width: 90rem\) \d+px, /);
       for (const img of images.filter((img) => !posters.includes(img))) {
         expect(img.getAttribute('sizes')).toBe(IMAGE_SIZES.full);
       }
@@ -499,7 +499,7 @@ describe('App', () => {
       const tiles = [...page.querySelectorAll<HTMLElement>('.project-image')];
       const posters = tiles.filter((tile) => tile.classList.contains('poster'));
       expect(posters.length).toBe(1);
-      expect(Number(posters[0].style.getPropertyValue('--poster-ratio'))).toBeCloseTo(1152 / 1022);
+      expect(Number(posters[0]?.style.getPropertyValue('--poster-ratio'))).toBeCloseTo(1152 / 1022);
       for (const tile of tiles.filter((tile) => !posters.includes(tile))) {
         expect(tile.style.getPropertyValue('--poster-ratio')).toBe('');
       }
@@ -689,8 +689,8 @@ describe('App', () => {
         'Lien de test supplémentaire (nouvelle fenêtre)',
         'Voir la fiche du film',
       ]);
-      expect(links[0].getAttribute('rel')).toBe('noopener noreferrer');
-      expect(links[2].getAttribute('href')).toBe('/fr/films/immunity');
+      expect(links[0]?.getAttribute('rel')).toBe('noopener noreferrer');
+      expect(links[2]?.getAttribute('href')).toBe('/fr/films/immunity');
     });
 
     it('quotes an excerpt, with a summary only in the other language', async () => {
